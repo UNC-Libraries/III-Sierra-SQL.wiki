@@ -61,7 +61,7 @@ Postgres time functions and operators: https://www.postgresql.org/docs/9.1/stati
              ON b.id = locs.bib_record_id
 
 ==Return multiple columns for different var_fields==
-See [[#Bib_500s_and_588s_for_ebooks_without_Law_HSL_or_Wilson_locations_and_not_from_Marcive_or_SerialsSolutions_which_have_title_from_in_the_field | this query below]] for an example of this
+See [[Home#Bib_500s_and_588s_for_ebooks_without_Law_HSL_or_Wilson_locations_and_not_from_Marcive_or_SerialsSolutions_which_have_title_from_in_the_field | this query below]] for an example of this
 
 
 
