@@ -554,6 +554,7 @@ This example finds records with more than one barcode field:
          AND b.id = v.record_id) sq1
  WHERE sq1.URLlength > 300
  order by sq1.URLlength DESC;
+
 ==Bib 020s from records where any 020 contains more than one |a==
 Returns ALL 020s from any record with a repeated 020|a
  SELECT 'b' || relbibs.record_num || 'a' AS bnum,
@@ -714,30 +715,3 @@ Use as pattern for any time you need to get all occurrences of a field from only
         bcode2
  from sierra_view.bib_view
  where record_num in ('4895022', '5191508', '6227008');
-==(N/A - made obsolete by Sierra DB design) Bib variable fields with long data, but no data in rec_data_clob==
-Millennium:
- SELECT * FROM IIIDBA.VAR_FIELDS2
- WHERE rec_key like 'b%'
-       AND DATA_IN_CLOB_IND = 'Y' AND REC_DATA_CLOB IS NULL;
-
-=Mil queries from III, unconverted to Sierra=
-From III - we can wait on these and figure these out in Sierra if this kind of issue still exists now that the "flush" step is gone
-==linked records table out of sync (TX-60841502)==
-Michael Sawyers sent this in the resolution message for this issue:
- select a.rec_key, a.link_from, b.link_rec, b.link_to
- from (select rec_key,count(*) as link_from
-       from link_rec2 group by rec_key having count(*) > 1) a
-   left join (select link_rec,count(*) as link_to
-              from link_rec2 group by link_rec having count(*) > 1) b
-   on a.rec_key = b.link_rec
-   where a.link_from <> b.link_to and a.rec_key like 'p%'
-
-==deleted records still in biblio2base==
- select b2b.rec_key from biblio2base b2b, bibliocache bc
- where b2b.rec_key = bc.rec_key
- and bc.deleted = 'D';
-
-==deleted records still in var_fields2==
- select vf.rec_key from var_fields2 vf, bibliocache bc
- where vf.rec_key = bc.rec_key
- and bc.deleted = 'D';
