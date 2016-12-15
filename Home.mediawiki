@@ -1,4 +1,4 @@
-This page contains SQL queries for Sierra and Postgres. The initial set of queries was converted from Millennium/Oracle queries that can be found at: [[Millennium SQL Queries]]
+This page contains SQL queries for Sierra and Postgres. The initial set of queries was converted from existing Millennium/Oracle queries that can be found at: [[https://intranet.lib.unc.edu/wikis/staff/index.php/Millennium_SQL_Queries Millennium SQL Queries (UNC Staff Wiki)]]
 
 =General examples (snippets)=
 
