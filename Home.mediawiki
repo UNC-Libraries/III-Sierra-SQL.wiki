@@ -418,7 +418,7 @@ Query now depends on whether field is a control field or variable field.
      Lr.bib_record_id = b.id
  where
    h.location_code like 'xc%')
- except 
+ EXCEPT
  (select
    'b' || b.record_num AS bnum
  from
