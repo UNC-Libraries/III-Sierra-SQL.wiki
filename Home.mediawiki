@@ -67,7 +67,7 @@ See [[Home#Bib_500s_and_588s_for_ebooks_without_Law_HSL_or_Wilson_locations_and_
 
 =Specific Queries=
 ==Audit ebook 773s==
-Refer to [https://intranet.lib.unc.edu/wikis/staff/index.php/DATA_Check/clean_up_773_coding_in_collection_records | recurring task instructions (STAFF WIKI)] for how these are used
+Refer to [https://intranet.lib.unc.edu/wikis/staff/index.php/DATA_Check/clean_up_773_coding_in_collection_records recurring task instructions (STAFF WIKI)] for how these are used
 ===Part 1===
  SELECT
   v.field_content,
@@ -369,8 +369,7 @@ This query has to exclude e-resource bibs, which by design have all their attach
          FROM   sierra_view.bib_record_item_record_link
          WHERE  bib_record_id is not NULL
          GROUP  BY item_record_id) bibs
-     ON ibar.id = bibs.item_record_id  
-     
+     ON ibar.id = bibs.item_record_id       
  WHERE
  ibar.icode2 != 'n'
  OR (ibar.icode2 = 'n' AND lnote.linknote is null)
@@ -419,9 +418,7 @@ Query now depends on whether field is a control field or variable field.
      Lr.bib_record_id = b.id
  where
    h.location_code like 'xc%')
- 
-   except
- 
+ except 
  (select
    'b' || b.record_num AS bnum
  from
@@ -534,15 +531,14 @@ This example finds records with more than one barcode field:
  order by vf.record_id ASC;
 
 ==Count occurrence of MARC tags across the catalog==
- SELECT sq1.bnum, sq1.URLlength
- FROM (SELECT ('b' || b.record_num) as bnum,
-               CHAR_LENGTH(REGEXP_REPLACE(v.field_content, '^(.*\|u)([^|]+)(.*)', '\2')) AS URLlength
-       FROM sierra_view.varfield v, sierra_view.bib_view b
-       WHERE
-               v.marc_tag = '856'
-               AND b.id = v.record_id) sq1
- WHERE sq1.URLlength > 300
- order by sq1.URLlength DESC;
+ select
+     v.marc_tag, count(v.marc_tag)
+ from
+     sierra_view.varfield v, sierra_view.bib_record b
+ where
+     b.bcode3 not in ('d', 'n', 'c')
+     AND b.record_id = v.record_id
+ group by v.marc_tag;
 
 ==List bnums containing 856 |u that is longer than 300 characters, ordered by |u length==
  SELECT sq1.bnum, sq1.URLlength
@@ -563,7 +559,6 @@ Returns ALL 020s from any record with a repeated 020|a
         allbibs.marc_ind1,
         allbibs.marc_ind2,
         allbibs.field_content
- 
  FROM
    (SELECT v.record_id,
           v.varfield_type_code,
@@ -574,7 +569,6 @@ Returns ALL 020s from any record with a repeated 020|a
    FROM sierra_view.varfield v, sierra_view.bib_record b
    WHERE v.record_id = b.record_id
          AND marc_tag = '020') allbibs
- 
  INNER JOIN
      (SELECT vv.record_id, bb.record_num
      FROM sierra_view.varfield vv, sierra_view.bib_view bb
@@ -595,7 +589,7 @@ Returns ALL 020s from any record with a repeated 020|a
      AND b.id = v.record_id;
 ===based on octet length===
  select
- 'b' || b.record_num as bnum,    *
+ 'b' || b.record_num as bnum, octet_length(v.field_content) as octet_length, length(v.field_content) as char_length, *
  from
      sierra_view.varfield v, sierra_view.bib_view as b
  WHERE 
