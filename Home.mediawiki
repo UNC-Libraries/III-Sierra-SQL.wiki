@@ -709,3 +709,33 @@ Use as pattern for any time you need to get all occurrences of a field from only
         bcode2
  from sierra_view.bib_view
  where record_num in ('4895022', '5191508', '6227008');
+
+
+==Get all ISBNs from selected collections (e.g. for JSTOR DDA)==
+ select 'b' || b.record_num || 'a' as bnum, v.field_content as collection, vi.field_content as isbn, vt.field_content as title
+ from sierra_view.varfield v
+ INNER JOIN sierra_view.varfield vi on vi.record_id = v.record_id and vi.marc_tag = '020'
+ LEFT OUTER JOIN sierra_view.varfield vt on vt.record_id = v.record_id and vt.marc_tag = '245'
+ INNER JOIN sierra_view.bib_view b on v.record_id = b.id 
+ where v.marc_tag = '773'
+      and (v.field_content like '%Ebscohost ebooks (online collection). HSL Via YBP%'
+     or v.field_content like '%|tEbrary perpetual access (online collection). UNL title-by-title%'
+     or v.field_content like '%|tEbrary perpetual access (online collection). UNL via YBP%')
+
+
+==Get bibs with cat date in the future==
+Adjust date as needed:
+ SELECT 'b' || b.record_num || 'a' as bib_rec_key,
+        locs.locations,
+        to_char(b.cataloging_date_gmt, 'YYYY-MM-DD') as "cat_date",
+        to_char(b.record_creation_date_gmt, 'YYYY-MM-DD') as "created", 
+        to_char(r.record_last_updated_gmt, 'YYYY-MM-DD') as "updated"		
+ FROM sierra_view.bib_view b
+        inner join (select bib_record_id, STRING_AGG(Trim(trailing FROM location_code), ', ' order by id) AS locations
+                FROM   sierra_view.bib_record_location
+                where location_code != 'multi'
+                   GROUP  BY bib_record_id) locs
+               ON b.id = locs.bib_record_id,
+       sierra_view.record_metadata r
+ WHERE b.cataloging_date_gmt > '2017-01-26'::date
+       and r.id = b.id
