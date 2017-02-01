@@ -739,3 +739,30 @@ Adjust date as needed:
        sierra_view.record_metadata r
  WHERE b.cataloging_date_gmt > '2017-01-26'::date
        and r.id = b.id
+
+==Holdings record 866 fields (iii field tag = h) where the holdings record has more than 2 such 866 fields==
+ SELECT
+   *
+ FROM
+   sierra_view.varfield_view v
+ INNER JOIN(
+   SELECT
+     vv.record_num
+   FROM
+     sierra_view.varfield_view vv
+   WHERE
+     vv.record_type_code = 'c'
+   AND vv.varfield_type_code = 'h'
+   AND vv.marc_tag = '866'
+   GROUP BY
+     vv.record_num
+   HAVING
+     COUNT(*)> 2
+ )vvv ON vvv.record_num = v.record_num
+ WHERE
+   v.record_type_code = 'c'
+ AND v.varfield_type_code = 'h'
+ AND v.marc_tag = '866'
+ ORDER BY
+   v.record_num,
+   v.occ_num ASC;
