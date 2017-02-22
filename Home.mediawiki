@@ -66,6 +66,35 @@ See [[Home#Bib_500s_and_588s_for_ebooks_without_Law_HSL_or_Wilson_locations_and_
 
 
 =Specific Queries=
+
+==Active items in the LSC==
+/*Finds all "active" UnL materials in the LSC
+It filters items in HSL and the two private collections: MRC unprocessed and Archives special.
+It also filters items that are in process, withdrawn or declared lost
+*/
+
+SELECT
+	i.barcode,
+	i.agency_code_num,
+	i.location_code,
+	to_char(
+		r.record_last_updated_gmt,
+		'MM/DD/YYYY'
+	) AS LastModded,
+	i.itype_code_num,
+i.item_status_code
+FROM
+	sierra_view.item_view i
+INNER JOIN sierra_view.record_metadata r ON r."id" = i."id"
+WHERE
+	i.location_code LIKE 'tr%'
+AND i.location_code NOT IN ('trlnc', 'trnhb', 'trz', 'trulv', 'trwas')
+AND i.item_status_code NOT IN ('e', 'w', 'd', 'p')
+ORDER BY
+	i.location_code ASC
+
+
+
 ==Audit ebook 773s==
 Refer to [https://intranet.lib.unc.edu/wikis/staff/index.php/DATA_Check/clean_up_773_coding_in_collection_records recurring task instructions (STAFF WIKI)] for how these are used
 ===Part 1===
