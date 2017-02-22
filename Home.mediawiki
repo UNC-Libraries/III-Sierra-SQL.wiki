@@ -69,7 +69,6 @@ See [[Home#Bib_500s_and_588s_for_ebooks_without_Law_HSL_or_Wilson_locations_and_
 
 ==Active items in the LSC==
 Finds all "active" UnL materials in the LSC. It filters items in HSL and the two private collections: MRC unprocessed and Archives special. It lso filters items that are in process, withdrawn or declared lost.
-*/
 
 <pre>
 SELECT
