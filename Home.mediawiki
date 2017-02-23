@@ -130,7 +130,7 @@ Refer to [https://intranet.lib.unc.edu/wikis/staff/index.php/DATA_Check/clean_up
        and bp.material_code = 'z'
        and v.marc_tag = '773'
        and v.field_content not like '%(online collection)%'
-       and v.field_content != '|tOCLC WorldShare Collection Manager managed collection. EbookMain'
+       and v.field_content not like '|tOCLC WorldShare Collection Manager managed collection.%'
        and v.field_content !~ '\|[7db]|\|w\(|\|x\d';
 
 ==Bib 001s with alphabetic suffixes==
