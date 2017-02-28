@@ -107,7 +107,7 @@ Refer to [https://intranet.lib.unc.edu/wikis/staff/index.php/DATA_Check/clean_up
  WHERE
   v.varfield_type_code = 'w'
   AND v.marc_tag = '773'
-  AND v.field_content LIKE '%(online collection)%'
+  AND v.field_content ~ '\(online collection\)|Undergraduate library Kindle ebook collection'
  GROUP BY v.field_content
  ORDER BY v.field_content ASC;
 ===Part 2===
