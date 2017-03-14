@@ -446,6 +446,21 @@ Query now depends on whether field is a control field or variable field.
  WHERE
   bv.language_code != 'kor'
 
+==Bibs where 008 lang != kor, but III fixed field Language = kor==
+ SELECT
+   'b' || bv.record_num || 'a' AS bnum
+ FROM
+   sierra_view.bib_view bv
+ INNER JOIN sierra_view.control_field cf ON bv. ID = cf.record_id
+ AND cf.control_num = '8'
+ AND(
+   cf.p35 != 'k'
+   AND cf.p36 != 'o'
+   AND cf.p37 != 'r'
+ )
+ WHERE
+   bv.language_code = 'kor'
+
 ==Bibs with holdings record(s) for a location but no item record(s) for that location==
  (select
    'b' || b.record_num AS bnum
