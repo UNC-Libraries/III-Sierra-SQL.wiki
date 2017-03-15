@@ -802,8 +802,6 @@ Used to determine whether such 690s tend to be genre or subject headings.
    COUNT(v.field_content)
  FROM
    sierra_view.varfield v
- INNER JOIN sierra_view.bib_record_location loc ON loc.bib_record_id = v.record_id
- AND loc.location_code NOT IN('ul', 'multi')
  INNER JOIN sierra_view.bib_record br ON br. ID = v.record_id
  AND br.is_suppressed = 'f'
  INNER JOIN sierra_view.record_metadata rm ON rm. ID = v.record_id
@@ -817,12 +815,13 @@ Used to determine whether such 690s tend to be genre or subject headings.
      sierra_view.bib_record_location bl
    WHERE
      bl.bib_record_id = v.record_id
-   AND bl.location_code = 'ul'
+   AND bl.location_code IN ('ul', 'ulz')
  )
  GROUP BY
    v.field_content
  ORDER BY
    COUNT(v.field_content)DESC
+
 ==Get Endeca bnum input for extract for list of bibs==
  select 'b' || record_num AS bnum,
         to_char(cataloging_date_gmt, 'YYYYMMDD'),
