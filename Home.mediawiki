@@ -759,12 +759,14 @@ Use as pattern for any time you need to get all occurrences of a field from only
 
 ==Summary of local subject & genre headings used in unsuppressed MRC bib records==
  SELECT
-   myfields.gensub,
-   COUNT(myfields.gensub)
+   tmp.marc_tag,
+   tmp.field_content,
+   COUNT(*)
  FROM
    (
      SELECT
-       v.marc_tag || ' ' || v.field_content AS gensub
+       v.marc_tag,
+       v.field_content
      FROM
        sierra_view.varfield v
      INNER JOIN sierra_view.bib_record_location loc ON loc.bib_record_id = v.record_id
@@ -774,12 +776,12 @@ Use as pattern for any time you need to get all occurrences of a field from only
      WHERE
        v.marc_tag IN('655', '690')
      AND v.field_content LIKE '%|2local%'
-   )myfields
+   )tmp
  GROUP BY
-   myfields.gensub
+   1,
+   2
  ORDER BY
-   COUNT(myfields.gensub)DESC
-
+   COUNT(*)DESC
 ==Get Endeca bnum input for extract for list of bibs==
  select 'b' || record_num AS bnum,
         to_char(cataloging_date_gmt, 'YYYYMMDD'),
