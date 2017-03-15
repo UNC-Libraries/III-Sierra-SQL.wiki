@@ -757,6 +757,29 @@ Use as pattern for any time you need to get all occurrences of a field from only
  ;
 *Using concat(n1, n2, n3) rather than n1 || n2 || n3 preserves spaces (i.e. does not collapse "n e" into "ne")
 
+==Summary of local subject & genre headings used in unsuppressed MRC bib records==
+ SELECT
+   myfields.gensub,
+   COUNT(myfields.gensub)
+ FROM
+   (
+     SELECT
+       v.marc_tag || ' ' || v.field_content AS gensub
+     FROM
+       sierra_view.varfield v
+     INNER JOIN sierra_view.bib_record_location loc ON loc.bib_record_id = v.record_id
+     AND loc.location_code = 'ul'
+     INNER JOIN sierra_view.bib_record br ON br. ID = v.record_id
+     AND br.is_suppressed = 'f'
+     WHERE
+       v.marc_tag IN('655', '690')
+     AND v.field_content LIKE '%|2local%'
+   )myfields
+ GROUP BY
+   myfields.gensub
+ ORDER BY
+   COUNT(myfields.gensub)DESC
+
 ==Get Endeca bnum input for extract for list of bibs==
  select 'b' || record_num AS bnum,
         to_char(cataloging_date_gmt, 'YYYYMMDD'),
