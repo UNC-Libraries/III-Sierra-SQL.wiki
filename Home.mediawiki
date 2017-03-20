@@ -923,3 +923,47 @@ Adjust date as needed:
      vv.record_num
    HAVING
      COUNT(*)> 1
+
+==Unsuppressed bibs with >2 unsuppressed holdings attached, where bib locations include k*, no*, or mm*, with count of unsuppressed holdings==
+
+ SELECT
+   'b' || rm.record_num || 'a' AS bnum,
+   aggct.hct
+ FROM
+   (
+     SELECT
+       ubh.bib_record_id,
+       COUNT(ubh.bib_record_id)AS hct
+     FROM
+       (
+         SELECT DISTINCT
+           bh.bib_record_id,
+           bh.holding_record_id
+         FROM
+           sierra_view.bib_record_holding_record_link bh
+         INNER JOIN sierra_view.holding_record hr ON hr. ID = bh.holding_record_id
+         AND hr.is_suppressed = 'f'
+         INNER JOIN sierra_view.bib_record br ON br. ID = bh.bib_record_id
+         AND br.is_suppressed = 'f'
+         AND br.bcode1 = 'm'
+       )ubh
+     GROUP BY
+       ubh.bib_record_id
+     HAVING
+       COUNT(*)> 2
+   )aggct
+ INNER JOIN sierra_view.record_metadata rm ON rm. ID = aggct.bib_record_id
+ WHERE
+   EXISTS(
+     SELECT
+       *
+     FROM
+       sierra_view.bib_record_location ll
+     WHERE
+       aggct.bib_record_id = ll.bib_record_id
+     AND(
+       ll.location_code LIKE 'mm%'
+       OR ll.location_code LIKE 'no%'
+       OR ll.location_code LIKE 'mm%'
+     )
+   )
