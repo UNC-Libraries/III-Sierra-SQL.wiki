@@ -924,7 +924,7 @@ Adjust date as needed:
    HAVING
      COUNT(*)> 1
 
-==Unsuppressed bibs with >2 unsuppressed holdings attached, where bib locations include k*, no*, or mm*, with count of unsuppressed holdings==
+==Unsuppressed monograph bibs with >2 unsuppressed holdings attached, where bib locations include k*, no*, or mm*, with count of unsuppressed holdings==
 
  SELECT
    'b' || rm.record_num || 'a' AS bnum,
