@@ -967,3 +967,9 @@ Adjust date as needed:
        OR ll.location_code LIKE 'mm%'
      )
    )
+
+==Bibs where marc field (e.g. 773) has incorrect field group tag (e.g. 'w')==
+ select * from sierra_view.varfield_view
+ where marc_tag = '773'
+ and record_type_code = 'b'
+ and varfield_type_code != 'w'
