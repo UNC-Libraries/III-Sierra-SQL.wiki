@@ -595,15 +595,20 @@ This example finds records with more than one barcode field:
  group by v.marc_tag;
 
 ==List bnums containing 856 |u that is longer than 300 characters, ordered by |u length==
- SELECT sq1.bnum, sq1.URLlength
- FROM (SELECT ('b' || b.record_num) as bnum,
-         CHAR_LENGTH(REGEXP_REPLACE(v.field_content, '^(.*\|u)([^|]+)(.*)', '\2')) AS URLlength
- FROM sierra_view.varfield v, sierra_view.bib_view b
+ SELECT
+   'b' || rm.record_num || 'a' AS bnum,
+   CHAR_LENGTH(sf. CONTENT)AS URLlength,
+   sf. CONTENT AS URL
+ FROM
+   sierra_view.subfield sf
+ INNER JOIN sierra_view.bib_record br ON sf.record_id = br. ID
+ INNER JOIN sierra_view.record_metadata rm ON rm. ID = br. ID
  WHERE
-         v.marc_tag = '856'
-         AND b.id = v.record_id) sq1
- WHERE sq1.URLlength > 300
- order by sq1.URLlength DESC;
+   sf.marc_tag = '856'
+ AND sf.tag = 'u'
+ AND CHAR_LENGTH(sf. CONTENT)> 300
+ ORDER BY
+   CHAR_LENGTH(sf. CONTENT)DESC;
 
 ==Bib 020s from records where any 020 contains more than one |a==
 Returns ALL 020s from any record with a repeated 020|a
