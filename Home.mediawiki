@@ -980,3 +980,15 @@ Adjust date as needed:
  where marc_tag = '773'
  and record_type_code = 'b'
  and varfield_type_code != 'w'
+
+==MARC fields containing potential html tags==
+ SELECT 'b' || rm.record_num || 'a' as bnum, v001.field_content as _001, v.marc_tag, v.field_content
+ FROM sierra_view.varfield v
+ INNER JOIN sierra_view.bib_record b on b.record_id = v.record_id
+   AND b.bcode3 not in ('d', 'c')
+ INNER JOIN sierra_view.record_metadata rm on rm.id = b.id
+ INNER JOIN sierra_view.varfield v001 on v001.record_id = v.record_id
+   AND v001.marc_tag = '001'
+   AND v001.field_content not ilike 'ss%'
+ WHERE
+   v.field_content ~ '<[/a-zA-Z]'
