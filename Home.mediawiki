@@ -836,12 +836,14 @@ Used to determine whether such 690s tend to be genre or subject headings.
 
 
 ==Get all ISBNs from selected collections (e.g. for JSTOR DDA)==
- select 'b' || b.record_num || 'a' as bnum, v.field_content as collection, vi.field_content as isbn, vt.field_content as title
- from sierra_view.varfield v
+ SELECT 'b' || rm.record_num || 'a' as bnum, v.field_content as collection,
+        vi.field_content as isbn, vt.field_content as title
+ FROM sierra_view.varfield v
  INNER JOIN sierra_view.varfield vi on vi.record_id = v.record_id and vi.marc_tag = '020'
  LEFT OUTER JOIN sierra_view.varfield vt on vt.record_id = v.record_id and vt.marc_tag = '245'
- INNER JOIN sierra_view.bib_view b on v.record_id = b.id 
- where v.marc_tag = '773'
+ INNER JOIN sierra_view.bib_record b on v.record_id = b.id
+ INNER JOIN sierra_view.record_metadata rm on rm.id = b.id
+ WHERE v.marc_tag = '773'
       and (v.field_content like '%Ebscohost ebooks (online collection). HSL Via YBP%'
      or v.field_content like '%|tEbrary perpetual access (online collection). UNL title-by-title%'
      or v.field_content like '%|tEbrary perpetual access (online collection). UNL via YBP%')
