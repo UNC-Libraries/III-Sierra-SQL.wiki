@@ -217,6 +217,22 @@ Refer to [https://intranet.lib.unc.edu/wikis/staff/index.php/DATA_Check/clean_up
         AND v.field_content ~ '\|u.*\|u'
         AND b.id = v.record_id;
 
+==Variable fields in unsuppressed bibs using OCLC-style dagger subfield delimiter instead of Sierra pipe==
+(Or approximation of the above...)
+
+ SELECT
+   'b' || rm.record_num || 'a' AS bnum,
+   v.marc_tag,
+   v.marc_ind1,
+   v.marc_ind2,
+   v.field_content
+ FROM
+   sierra_view.varfield v
+ INNER JOIN sierra_view.bib_record b ON b. ID = v.record_id
+ AND b.is_suppressed = 'f'
+ INNER JOIN sierra_view.record_metadata rm ON rm. ID = v.record_id
+ WHERE
+   v.field_content ~ 'ǂ'
 ==Bibs unsuppressed and HAS cat date, with NO unsuppressed items, holdings, or order records==
 This query has to exclude e-resource bibs, which by design have all their attached records suppressed. It does this by excluding records with any bib locations starting with e. It is Kristina's understanding that any noheb-type item/holdings/order location should scope within III to include a bib location starting with e. 
  SELECT 'b' || b.record_num || 'a' AS bib_rec_key,
