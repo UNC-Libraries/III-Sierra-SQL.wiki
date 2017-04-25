@@ -208,14 +208,15 @@ Refer to [https://intranet.lib.unc.edu/wikis/staff/index.php/DATA_Check/clean_up
         AND b.id = v.record_id;
 
 ==Bib 856s with more than one |u==
- SELECT 'b' || b.record_num || 'a' AS bnum,
+ SELECT 'b' || rm.record_num || 'a' AS bnum,
         v.marc_ind1,
         v.marc_ind2,
         v.field_content
- FROM   sierra_view.varfield v,  sierra_view.bib_view as b
+ FROM   sierra_view.varfield v
+ INNER JOIN sierra_view.bib_record br on br.id = v.record_id
+ INNER JOIN sierra_view.record_metadata rm on rm.id = br.id
  WHERE  v.marc_tag = '856'
         AND v.field_content ~ '\|u.*\|u'
-        AND b.id = v.record_id;
 
 ==Variable fields in unsuppressed bibs using OCLC-style dagger subfield delimiter instead of Sierra pipe==
 (Or approximation of the above...)
