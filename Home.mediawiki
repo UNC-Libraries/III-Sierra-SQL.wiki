@@ -1023,3 +1023,12 @@ Adjust date as needed:
    AND v001.field_content not ilike 'ss%'
  WHERE
    v.field_content ~ '&#?[a-z0-9]{2,25};'
+
+==Grouped bib creation date for recs w/ specific 773==
+normalize the 773 and prepend the index_tag ('t')
+ SELECT DATE_TRUNC('day', record_creation_date_gmt), count(*)
+ FROM sierra_view.phrase_entry phe
+ INNER JOIN sierra_view.bib_view b ON b.id = phe.record_id
+ WHERE phe.index_tag || phe.index_entry = 'toecd ilibrary online collection'
+ GROUP BY DATE_TRUNC('day', record_creation_date_gmt)
+ ORDER BY DATE_TRUNC('day', record_creation_date_gmt)
