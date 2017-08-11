@@ -1032,3 +1032,13 @@ normalize the 773 and prepend the index_tag ('t')
  WHERE phe.index_tag || phe.index_entry = 'toecd ilibrary online collection'
  GROUP BY DATE_TRUNC('day', record_creation_date_gmt)
  ORDER BY DATE_TRUNC('day', record_creation_date_gmt)
+
+==Suppressed e-bibs (by location) with Under Authority Control 915==
+ select distinct 'b' || rm.record_num || 'a'
+ from sierra_view.bib_record b
+ inner join sierra_view.record_metadata rm on rm.id = b.id
+ inner join sierra_view.bib_record_location bl on bl.bib_record_id = b."id"
+   and (bl.location_code = 'eb' or bl.location_code = 'er')
+ inner join sierra_view.varfield v on v.record_id = b."id"
+   and v.marc_tag = '915' and v.field_content like '%Under Authority Control%'
+ where b.bcode3 = 'n'
