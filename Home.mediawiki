@@ -862,7 +862,7 @@ Used to determine whether such 690s tend to be genre or subject headings.
  INNER JOIN sierra_view.bib_record b on v.record_id = b.id
  INNER JOIN sierra_view.record_metadata rm on rm.id = b.id
  WHERE v.marc_tag = '773'
-      and (v.field_content like '%Ebscohost ebooks (online collection). HSL Via YBP%'
+      and (v.field_content like '%|tEbscohost ebooks (online collection). HSL Via YBP%'
      or v.field_content like '%|tEbrary perpetual access (online collection). UNL title-by-title%'
      or v.field_content like '%|tEbrary perpetual access (online collection). UNL via YBP%')
 
