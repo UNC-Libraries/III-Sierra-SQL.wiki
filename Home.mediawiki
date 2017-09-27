@@ -655,6 +655,26 @@ Returns ALL 020s from any record with a repeated 020|a
  ON allbibs.record_id = relbibs.record_id
  ORDER by bnum ASC;
 
+==(Selected) Bib marc fields where count of subfield a does not equal 1==
+ select 'b' || rm.record_num || 'a' as bnum
+      , b.bcode3
+      , case when v.field_content !~ '\|a' then 'none' else 'multi' end as sf_count
+      , ldr.bib_level_code as blvl
+      , (SELECT STRING_AGG(Trim(trailing FROM brl.location_code), ', ' order by id)
+         FROM   sierra_view.bib_record_location brl
+         WHERE brl.location_code != 'multi' and brl.bib_record_id = b.id
+         GROUP BY bib_record_id ) as locs
+      , marc_tag
+      , v.field_content
+      , rm.creation_date_gmt
+ from sierra_view.bib_record b 
+ inner join sierra_view.varfield v on v.record_id = b."id"
+   and v.marc_tag in ('100', '110', '700', '710', '600', '610')
+ inner join sierra_view.record_metadata rm on rm.id = b.id
+ inner join sierra_view.leader_field ldr on ldr.record_id = b.id
+ where (v.field_content !~ '\|a' or v.field_content ~ '\|a.*\|a')
+ order by creation_date_gmt
+
 ==Bib variable fields that are too long (primarily used to identify long notes fields that need to be split up for Endeca ingest)==
 ===based on char length===
  select
