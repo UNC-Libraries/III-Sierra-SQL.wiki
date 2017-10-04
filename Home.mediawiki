@@ -1161,6 +1161,7 @@ Supply list numbers in first CTE.
               and bool_info_id = lists.list1
           )
       ) --end diff
- select rm.record_type_code || rm.record_num || 'a' as rnum, diff.appears, diff.name from diff
+ select rm.record_type_code || rm.record_num || 'a' as rnum, diff.appears, diff.name
+ from diff
  inner join sierra_view.record_metadata rm on rm.id = diff.record_metadata_id
  order by diff.appears
