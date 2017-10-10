@@ -306,118 +306,38 @@ This query has to exclude e-resource bibs, which by design have all their attach
                   ;
 
 ==Items linked to more than one bib record, where icode2 is not set as linked or bound with – includes suppressed items (icode2 = n) that lack internal note about linked records <code>(Wanda)</code>==
- SELECT
-  ibar.inum as item_rec_num,
-  ibar.lbibs as linked_bib_count,
-  bibs.bnums as linked_to_bibs,
-  ibar.icode2,
-  ibar.item_status_code,
-  ibar.location_code,
-  ibar.barcode
- FROM
-   -- IBAR -- Item fixed field data with barcodes where assigned
-   (SELECT
-    ifix.id,
-    ifix.inum,
-    ifix.lbibs,
-    ifix.icode2,
-    ifix.item_status_code,
-    ifix.location_code,
-    bc.barcode 
-   FROM
-     -- IFIX
-     -- All the fixed field data for relevant items
-     (SELECT
-      ict.id,
-      idata.inum,
-      ict.lbibs,
-      idata.icode2,
-      idata.item_status_code,
-      idata.location_code
-     FROM
-       -- ICT
+ select 'i' || rm.record_num || 'a' as item_rec_num
+      , linkct.lbibs as linked_bib_count
+      , (select string_agg('b' || rm2.record_num || 'a', ', ' ORDER BY rm2.record_num ASC)
+           from sierra_view.bib_record_item_record_link bil2
+           inner join sierra_view.record_metadata rm2 on rm2.id = bil2.bib_record_id
+           where bil2.item_record_id = linkct.item_record_id
+         ) as linked_to_bibs
+      , i.icode2
+      , i.item_status_code
+      , i.location_code
+      , min(v.field_content) as barcode
+ from
        -- The set of items attached to more than one bib, with icode2 not l or b,
        -- with count of bibs to which item is attached (lbibs)
-       (SELECT
-        alli.id,
-        linkct.lbibs     
-       FROM
-         -- ALLI
-         -- Item records where icode2 is not l (linked) or b (bound with)
-         (SELECT
-          id
-         FROM
-          sierra_view.item_view
-         WHERE
-          icode2 NOT IN ('b', 'l') ) alli
-         -- END ALLI
-       INNER JOIN
-         -- LINKCT
-         -- Item record number with count of linked bibs, where count is
-         -- the same regardless of directionality of query, and count is > 1
-         (SELECT
-            item_record_id,
-            COUNT(item_record_id) AS lbibs
-           FROM
-            sierra_view.bib_record_item_record_link
-           WHERE
-            bib_record_id is not null
-           GROUP BY
-            item_record_id) linkct
-         -- END LINKCT
-       ON alli.id = linkct.item_record_id
-       WHERE linkct.lbibs > 1 ) ict 
-       -- END ICT
-     INNER JOIN
-       -- IDATA - other fixed field item data from item2base
-       (SELECT
-        id,
-        'i' || record_num || 'a' AS inum,
-        icode2,
-        item_status_code,
-        location_code
-       FROM
-        sierra_view.item_view) idata
-       -- END IDATA
-     ON ict.id = idata.id) ifix
-     --END IFIX
-   LEFT OUTER JOIN
-     -- BC - barcode data to merge in
-     -- don't know the results will change in a meaningful way if barcode is pulled from item_view rather than this join -jm
-     (SELECT
-      record_id,
-      MIN(field_content) AS barcode
-     FROM
-      sierra_view.varfield
-     WHERE
-      varfield_type_code = 'b'
-      GROUP BY record_id) bc
-     -- END BC
-   ON ifix.id = bc.record_id) ibar
-   -- END IBAR
- LEFT OUTER JOIN
-   -- LNOTE - get linked item note where assigned
-   (SELECT
-    record_id,
-    MIN(field_content) AS linknote
-   FROM
-    sierra_view.varfield
-   WHERE
-    varfield_type_code = 'x'
-    AND field_content LIKE 'Item record linked to%'
-    GROUP BY record_id) lnote
- -- END LNOTE
- ON ibar.id = lnote.record_id
- INNER JOIN (SELECT item_record_id,
-                STRING_AGG(Trim(trailing FROM cast(bib_record_id as varchar)), ', ' order by id) AS bnums
-         FROM   sierra_view.bib_record_item_record_link
-         WHERE  bib_record_id is not NULL
-         GROUP  BY item_record_id) bibs
-     ON ibar.id = bibs.item_record_id       
- WHERE
- ibar.icode2 != 'n'
- OR (ibar.icode2 = 'n' AND lnote.linknote is null)
- ;
+       (SELECT bil.item_record_id
+             , count(*) as lbibs
+        FROM sierra_view.item_record i
+        INNER JOIN sierra_view.bib_record_item_record_link bil ON bil.item_record_id = i.id
+        WHERE i.icode2 NOT IN ('b', 'l')
+        GROUP BY bil.item_record_id
+        HAVING count(*) > 1) linkct
+        --
+        inner join sierra_view.item_record i on i.id = linkct.item_record_id
+        inner join sierra_view.record_metadata rm on rm.id = i.id
+        left join sierra_view.varfield v on v.record_id = i.id
+          and varfield_type_code = 'b'
+        left join sierra_view.varfield vln on vln.record_id = i.id
+          and vln.varfield_type_code = 'x'
+          and vln.field_content like 'Item record linked to%'
+        where i.icode2 != 'n'
+              or (i.icode2 = 'n' and vln.field_content is null)
+        group by item_rec_num, linkct.item_record_id, linkct.lbibs, i.icode2, i.item_status_code, i.location_code
 
 ==Bibs with more than one instance of a given field==
 Query now depends on whether field is a control field or variable field.
