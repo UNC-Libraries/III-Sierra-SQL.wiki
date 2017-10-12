@@ -481,17 +481,29 @@ Query now depends on whether field is a control field or variable field.
          where h.placed_gmt >= (localtimestamp - interval '24 hour')
          order by h.placed_gmt;
 
-==Items that have never circulated (specifically, that have null LCHKIN fields)==
- SELECT
-     'i' || i.record_num || 'a' AS inum
- FROM
-     sierra_view.varfield v, sierra_view.item_view  i
- WHERE
-     v.varfield_type_code = 'b'
-     AND v.record_type_code = 'i'
-     AND v.record_id = i.id
- GROUP BY
-     i.record_num HAVING COUNT(*) > 1;
+==Items that have never circulated==
+This first query is the equivalent of what we were using with Millennium. It yields unsuppressed items that have never been checked in (have null last_checkin_gmt fields). So, it includes unsuppressed items that are currently checked out, so long as they have never been checked in:
+ select 'i' || record_num || 'a' as inum
+      , i.item_status_code
+      , i.location_code
+      , to_char(rm.creation_date_gmt,'MM/DD/YYYY') as created
+ from sierra_view.item_record i
+ inner join sierra_view.record_metadata rm on rm.id = i."id"
+ where i.last_checkin_gmt is NULL
+   and i.icode2 != 'n'
+ order by i.location_code
+
+This second query gets unsuppressed items that have never been checked out. It yields a subset of the first query's results; it excludes unsuppressed items that are currently checked out but have never been checked in. The "i.last_checkout_gmt is NULL" statement can be replaced with "i.last_checkin_gmt is NULL" without affecting the results:
+ select 'i' || record_num || 'a' as inum
+      , i.item_status_code
+      , i.location_code
+      , to_char(rm.creation_date_gmt,'MM/DD/YYYY') as created
+ from sierra_view.item_record i
+ inner join sierra_view.record_metadata rm on rm.id = i."id"
+ where i.last_checkout_gmt is NULL
+   and i.icode2 != 'n'
+   and not exists (select * from sierra_view.checkout chk where chk.item_record_id = i.id)
+ order by i.location_code
 
 ==Items with more than one instance of a given field==
 This example finds records with more than one barcode field:
