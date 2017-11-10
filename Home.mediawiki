@@ -1111,7 +1111,7 @@ This creates a list of resources and their license(s) if any. A separate record/
           FROM sierra_view.varfield v
           WHERE v.record_id = r.id
           AND v.varfield_type_code = 'd'
-       ) AS subjects,
+       ) AS subject,
        (SELECT STRING_AGG(v.field_content, '; ' order by occ_num)
           FROM sierra_view.varfield v
           WHERE v.record_id = r.id
