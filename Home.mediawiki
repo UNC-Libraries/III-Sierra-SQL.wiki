@@ -373,7 +373,7 @@ Query now depends on whether field is a control field or variable field.
 
 ==Bibs where III Bib Level (bcode1) != MARC LDR/07==
  SELECT
-   rm.record_num AS bnum,
+   'b' || rm.record_num || 'a' AS bnum,
    br.bcode1,
    ldr.blvl
  FROM
