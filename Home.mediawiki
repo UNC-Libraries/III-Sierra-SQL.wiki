@@ -371,6 +371,25 @@ Query now depends on whether field is a control field or variable field.
  and L.bib_record_id = b.id
  and br.bib_record_id = b.id;
 
+==Bibs where III Bib Level (bcode1) != MARC LDR/07==
+ SELECT
+   rm.record_num AS bnum,
+   br.bcode1,
+   ldr.blvl
+ FROM
+   (
+     SELECT
+       bib_level_code AS blvl,
+       record_id
+     FROM
+       sierra_view.leader_field
+   )ldr
+ INNER JOIN sierra_view.bib_record br ON ldr.record_id = br.record_id
+ AND br.is_suppressed = 'f'
+ INNER JOIN sierra_view.record_metadata rm ON ldr.record_id = rm. ID
+ WHERE
+   br.bcode1 != ldr.blvl
+  
 ==Bibs where 008 lang = kor, but III fixed field Language != kor==
  SELECT
   'b' || bv.record_num || 'a' AS bnum
