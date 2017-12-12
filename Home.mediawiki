@@ -1144,22 +1144,5 @@ This creates a list of resources and their license(s) if any. A separate record/
  LEFT JOIN sierra_view.record_metadata rml ON rml.id = rll.license_record_id
  ORDER BY rm.record_num
 
-==Bibs where III Bib Level (bcode1) does not equal MARC LDR/07==
- SELECT
-   rm.record_num AS bnum,
-   br.bcode1,
-   ldr.blvl
- FROM
-   (
-     SELECT
-       bib_level_code AS blvl,
-       record_id
-     FROM
-       sierra_view.leader_field
-   )ldr
- INNER JOIN sierra_view.bib_record br ON ldr.record_id = br.record_id
- AND br.is_suppressed = 'f'
- INNER JOIN sierra_view.record_metadata rm ON ldr.record_id = rm. ID
- WHERE
-   br.bcode1 != ldr.blvl;
-  
+==Test==
+Here's a thing
