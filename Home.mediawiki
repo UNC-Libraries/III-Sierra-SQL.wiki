@@ -371,7 +371,7 @@ Query now depends on whether field is a control field or variable field.
  and L.bib_record_id = b.id
  and br.bib_record_id = b.id;
 
-==Bibs where III Bib Level (bcode1) != MARC LDR/07==
+==Bibs where III Bib Level (bcode1) does not equal MARC LDR/07==
 
  SELECT
    rm.record_num AS bnum,
