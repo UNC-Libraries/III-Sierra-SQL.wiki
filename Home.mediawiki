@@ -111,27 +111,26 @@ Refer to [https://intranet.lib.unc.edu/wikis/staff/index.php/DATA_Check/clean_up
  GROUP BY v.field_content
  ORDER BY v.field_content ASC;
 ===Part 2===
- select 'b' || b.record_num || 'a' AS bnum,
-         bp.material_code,
-         locs.locations,
+ select 'b' || rm.record_num || 'a' AS bnum,
+         brp.material_code,
+         (SELECT STRING_AGG(Trim(trailing FROM brl.location_code), ', ' order by id)
+            FROM sierra_view.bib_record_location brl
+            WHERE brl.bib_record_id = b.id
+              AND brl.location_code != 'multi'
+         ) AS locations,
          v.marc_ind1,
          v.marc_ind2,
          v.field_content
  from sierra_view.varfield v
-    inner join sierra_view.bib_view b ON b.id = v.record_id
-    inner join (select bib_record_id,
-                STRING_AGG(Trim(trailing FROM location_code), ', ' order by id) AS locations
-                FROM   sierra_view.bib_record_location
-                WHERE location_code != 'multi'
-                GROUP  BY bib_record_id) locs
-            ON b.id = locs.bib_record_id
-    inner join sierra_view.bib_record_property bp ON b.id = bp.bib_record_id
- where b.bcode3 not in ('d', 'n', 'c')
-       and bp.material_code = 'z'
-       and v.marc_tag = '773'
-       and v.field_content not like '%(online collection)%'
-       and v.field_content not like '|tOCLC WorldShare Collection Manager managed collection.%'
-       and v.field_content !~ '\|[7db]|\|w\(|\|x\d';
+   inner join sierra_view.bib_record b ON b.id = v.record_id
+      and b.bcode3 not in ('d', 'n', 'c')
+   inner join sierra_view.record_metadata rm on rm.id = b.id
+   inner join sierra_view.bib_record_property brp ON brp.bib_record_id = b.id
+     and brp.material_code = 'z'
+ where v.marc_tag = '773'
+   and v.field_content not like '%(online collection)%'
+   and v.field_content not like '|tOCLC WorldShare Collection Manager managed collection.%'
+   and v.field_content !~ '\|[7db]|\|w\(|\|x\d';
 
 ==Bib 001s with alphabetic suffixes==
  select
