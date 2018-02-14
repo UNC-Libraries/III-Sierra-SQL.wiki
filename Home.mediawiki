@@ -963,7 +963,9 @@ Adjust date as needed:
      )
    )
 
-==mono bibs unsupp holdings==
+==mono bibs, unsuppressed holdings with no unsuppressed items==
+Unsuppressed monograph bibs, with unsuppressed holdings for a location, which don't have any unsuppressed items for that location. Some locations are non-problematic and excluded. Display problems in search.lib.unc.edu
+
  SELECT DISTINCT
    'b' || rmb.record_num || 'a' as bnum,
    'c' || rmc.record_num || 'a' as cnum,
