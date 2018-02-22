@@ -1204,3 +1204,24 @@ This creates a list of resources and their license(s) if any. A separate record/
  LEFT JOIN sierra_view.resource_record_license_record_link rll ON rll.resource_record_id = rm.id
  LEFT JOIN sierra_view.record_metadata rml ON rml.id = rll.license_record_id
  ORDER BY rm.record_num
+
+=Queries to summarize, count, etc.=
+==Most common field content==
+This query shows all unique field content values for a given MARC field, with a count of how many records each value appears in. 
+
+It is limited to unsuppressed bib records. 
+
+ SELECT
+   v.field_content,
+   COUNT(v. ID)AS ct
+ FROM
+   sierra_view.varfield v
+ INNER JOIN sierra_view.bib_record b ON b. ID = v.record_id
+ AND b.is_suppressed = 'f'
+ INNER JOIN sierra_view.record_metadata rm ON rm. ID = v.record_id
+ WHERE
+   v.marc_tag = '538'
+ GROUP BY
+   v.field_content
+ ORDER BY
+   ct DESC
