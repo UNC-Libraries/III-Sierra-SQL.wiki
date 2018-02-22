@@ -1205,6 +1205,61 @@ This creates a list of resources and their license(s) if any. A separate record/
  LEFT JOIN sierra_view.record_metadata rml ON rml.id = rll.license_record_id
  ORDER BY rm.record_num
 
+
+==Annual GiftCat Report for Fiscal Services==
+This pulls data that Fiscal Services needs to report to the State each year.  To use this code, the USER MUST UPDATE THE DATES TO REFLECT THE APPROPRIATE TIME PERIOD. Those reporting periods may change year to year.
+Then within that time frame the query looks for items with "Giftcat" in the Item Notes (x) or Item Gift (w) fields.
+It skips various locations: HSL, Law, the Wilson Specials (cuz they submit their own report) and the non-UnL affiliates like Highway Safety, Park Library of Journalism, NC Botanical Gardens... and it skips items that are backlogged or in process. It sorts on GiftNotes, then Location
+
+<pre>
+
+SELECT
+   iv.barcode,
+   'i'||iv.record_num||'a' AS ItemNumber,
+   to_char(
+         iv.record_creation_date_gmt,'MM/DD/YYYY'
+   ) AS CreatedDate,
+   iv.agency_code_num,
+   iv.location_code,
+   iv.item_status_code,
+   iv.itype_code_num AS ItemType,
+
+(
+        SELECT STRING_AGG(v.field_content, ' ; ')
+        FROM sierra_view.varfield v
+        WHERE v.record_id = iv.id
+        AND v.varfield_type_code = 'x'
+     ) AS XNotes,
+(
+        SELECT STRING_AGG(v.field_content, ' ; ')
+        FROM sierra_view.varfield v
+        WHERE v.record_id = iv.id
+        AND v.varfield_type_code = 'w'
+     ) AS GiftNotes
+
+FROM
+  sierra_view.item_view iv
+  INNER JOIN sierra_view.varfield v on v.record_id = iv.id
+
+WHERE iv.record_creation_date_gmt BETWEEN to_date('2017/07/01', 'YYYY/MM/DD') AND to_date('2018/06/30', 'YYYY/MM/DD')
+	AND ((v.varfield_type_code='x' and v.field_content ~* 'Giftcat') OR (v.varfield_type_code='w' and v.field_content ~* 'Giftcat'))
+	AND (iv.location_code NOT LIKE 'no%'
+	AND iv.location_code NOT LIKE 'k%'
+	AND iv.location_code NOT LIKE 'y%'
+	AND iv.location_code NOT LIKE 'hh%'
+	AND iv.location_code NOT LIKE 'wa%'
+	AND iv.location_code NOT LIKE 'wb%'
+	AND iv.location_code NOT LIKE 'wc%'
+	AND iv.location_code NOT LIKE 'xb%'
+	AND iv.location_code NOT LIKE 'xc%'
+	AND iv.location_code NOT LIKE 'xd%')
+	AND iv.item_status_code NOT IN ('b','p')
+ORDER BY GiftNotes, iv.location_code ASC
+
+</pre>
+
+
+
 =Queries to summarize, count, etc.=
 ==Most common field content==
 This query shows all unique field content values for a given MARC field, with a count of how many records each value appears in. 
