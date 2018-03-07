@@ -552,6 +552,39 @@ This example finds records with more than one barcode field:
  WHERE vf.varfield_type_code = 'c'
  order by vf.record_id ASC;
 
+==Items for the main UL collection and Reserves==
+<pre>
+/*This pulls items for the main Robert House UL collection and UL Reserves.
+It does NOT include the MRC or the MRC's TRLN holdings (TRULS and TRULV)
+It filters out some, but not all statuses. Tweaking can be done as needed.
+*/
+
+SELECT
+   'i'||i.record_num || 'a' AS RecordNumber,
+   ip.barcode AS Barcode,
+   i.agency_code_num AS ItemAgency,
+   i.location_code AS ItemLocation,
+   i.itype_code_num AS ItemType,
+   i.item_status_code AS ItemStatus,
+(
+        SELECT STRING_AGG(v.field_content, ' ; ')
+        FROM sierra_view.varfield v
+        WHERE v.record_id = i.id
+        AND v.varfield_type_code = 'x'
+     ) AS XNotes
+FROM
+  sierra_view.item_view i
+INNER JOIN sierra_view.record_metadata r ON r."id" = i."id"
+INNER JOIN sierra_view.item_record_property ip on ip.item_record_id = i.id
+WHERE
+   i.location_code LIKE 'u%'
+   AND i.location_code NOT LIKE '%z'
+   AND i.location_code NOT LIKE 'ul%'
+   AND i.item_status_code NOT IN ('b','e', 'w', 'd', 'p')
+ORDER BY
+   i.location_code ASC
+</pre>
+
 ==Count occurrence of MARC tags across the catalog==
  select
      v.marc_tag, count(v.marc_tag)
