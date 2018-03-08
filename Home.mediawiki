@@ -60,6 +60,22 @@ Postgres time functions and operators: https://www.postgresql.org/docs/9.1/stati
                GROUP  BY bib_record_id ) locs
              ON b.id = locs.bib_record_id
 
+* Can also be used in a select clause, e.g:
+ select
+   'b' || rm.record_num || 'a',
+   v.field_content,
+   select STRING_AGG(brl.location_code, ',')
+     from sierra_view.bib_record_location brl
+     where brl.bib_record_id = rm.id
+     and brl.location_code != 'multi') as bib_locs,
+ from...
+
+==All locations for each item (string aggregation)==
+ (select STRING_AGG(distinct i.location_code, ',')
+   from sierra_view.bib_record_item_record_link bil
+   inner join sierra_view.item_record i on i.id = bil.item_record_id
+   where bil.bib_record_id = rm.id) as item_locs
+
 ==Return multiple columns for different var_fields==
 See [[Home#Bib_500s_and_588s_for_ebooks_without_Law_HSL_or_Wilson_locations_and_not_from_Marcive_or_SerialsSolutions_which_have_title_from_in_the_field | this query below]] for an example of this
 
