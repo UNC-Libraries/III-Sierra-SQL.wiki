@@ -1254,6 +1254,47 @@ This creates a list of resources and their license(s) if any. A separate record/
  LEFT JOIN sierra_view.record_metadata rml ON rml.id = rll.license_record_id
  ORDER BY rm.record_num
 
+==Holdings/item location mismatches, problem AC-AZ_call_no/location records==
+Three queries collected here for now. It's not clear if these need to be scoped differently or what fields need to be output.
+===Holdings/item location mismatches===
+ select distinct 'c' || rm.record_num || 'a' as cnum, hl.location_code,-- i.location_code,
+ (select string_agg(distinct subi.location_code, '; ')
+          from sierra_view.holding_record_item_record_link sublink
+          inner join sierra_view.item_record subi on subi.id = sublink.item_record_id and subi.location_code !~ '(nozh|z)$'
+ 					where  sublink.holding_record_id = h.id
+ ) as attached_item_locs,
+ 'b' || rmb.record_num || 'a' as bnum
+ from sierra_view.holding_record h
+ inner join sierra_view.holding_record_location hl on hl.holding_record_id = h.id
+ inner join sierra_view.holding_record_item_record_link hil on hil.holding_record_id = h.id
+ inner join sierra_view.record_metadata rm on rm.id = h.id
+ inner join sierra_view.item_record i on i.id = hil.item_record_id and i.location_code !~ '(nozh|z)$' and i.location_code != hl.location_code
+ inner join sierra_view.bib_record_holding_record_link bhl on bhl.holding_record_id = h.id
+ inner join sierra_view.record_metadata rmb on rmb.id = bhl.bib_record_id
+
+===Davis AC-AZ holdings records bad location===
+ select 'i' || rm.record_num || 'a' as inum, 'b' || rmb.record_num || 'a' as bnum, b.bcode1, b.bcode3, i.location_code, v.field_content as item_callno, regexp_replace(v.field_content, '\|.', ' ', 'g') as cleaner_callno
+ from sierra_view.item_record i
+ inner join sierra_view.varfield v on v.record_id = i.id and v.varfield_type_code = 'c'
+ inner join sierra_view.subfield sf on sf.varfield_id = v.id and sf.tag ='a' and sf.content ~* '^A'
+ inner join sierra_view.record_metadata rm on rm.id = i.id
+ inner join sierra_view.bib_record_item_record_link bil on bil.item_record_id = i.id
+ inner join sierra_view.bib_record b on b.id = bil.bib_record_id
+ inner join sierra_view.record_metadata rmb on rmb.id = b.id
+ where i.location_code in ('ddca', 'ddcb', 'ddcc', 'ddda', 'dhca')
+ order by v.field_content ASC
+
+===Davis AC-AZ item records bad location===
+ select 'i' || rm.record_num || 'a' as inum, 'b' || rmb.record_num || 'a' as bnum, b.bcode1, b.bcode3, i.location_code, v.field_content as item_callno, regexp_replace(v.field_content, '\|.', ' ', 'g') as cleaner_callno
+ from sierra_view.item_record i
+ inner join sierra_view.varfield v on v.record_id = i.id and v.varfield_type_code = 'c'
+ inner join sierra_view.subfield sf on sf.varfield_id = v.id and sf.tag ='a' and sf.content ~* '^A'
+ inner join sierra_view.record_metadata rm on rm.id = i.id
+ inner join sierra_view.bib_record_item_record_link bil on bil.item_record_id = i.id
+ inner join sierra_view.bib_record b on b.id = bil.bib_record_id
+ inner join sierra_view.record_metadata rmb on rmb.id = b.id
+ where i.location_code in ('ddca', 'ddcb', 'ddcc', 'ddda', 'dhca')
+ order by v.field_content ASC
 
 ==Annual GiftCat Report for Fiscal Services==
 This pulls data that Fiscal Services needs to report to the State each year.  To use this code, the USER MUST UPDATE THE DATES TO REFLECT THE APPROPRIATE TIME PERIOD. Those reporting periods may change year to year.
