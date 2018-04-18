@@ -1258,19 +1258,31 @@ This creates a list of resources and their license(s) if any. A separate record/
 Three queries collected here for now. It's not clear if these need to be scoped differently or what fields need to be output.
 ===Holdings/item location mismatches===
  select distinct 'c' || rm.record_num || 'a' as cnum, hl.location_code,-- i.location_code,
- (select string_agg(distinct subi.location_code, '; ')
-          from sierra_view.holding_record_item_record_link sublink
-          inner join sierra_view.item_record subi on subi.id = sublink.item_record_id and subi.location_code !~ '(nozh|z)$'
+  (select string_agg(distinct subi.location_code, '; ')
+           from sierra_view.holding_record_item_record_link sublink
+           inner join sierra_view.item_record subi on subi.id = sublink.item_record_id and subi.is_suppressed = 'f'
+  					where  sublink.holding_record_id = h.id
+  ) as attached_item_locs,
+  (select   case when count(*) > 10 then 'more than 10'
+           else string_agg(distinct 'i' || rmi.record_num || 'a', '; ')
+            end
+           from sierra_view.holding_record_item_record_link sublink
+           inner join sierra_view.item_record unmatchedi on unmatchedi.id = sublink.item_record_id and unmatchedi.is_suppressed = 'f' and unmatchedi.location_code != hl.location_code
+  					inner join sierra_view.record_metadata rmi on rmi.id = unmatchedi.id
  					where  sublink.holding_record_id = h.id
- ) as attached_item_locs,
- 'b' || rmb.record_num || 'a' as bnum
- from sierra_view.holding_record h
- inner join sierra_view.holding_record_location hl on hl.holding_record_id = h.id
- inner join sierra_view.holding_record_item_record_link hil on hil.holding_record_id = h.id
- inner join sierra_view.record_metadata rm on rm.id = h.id
- inner join sierra_view.item_record i on i.id = hil.item_record_id and i.location_code !~ '(nozh|z)$' and i.location_code != hl.location_code
- inner join sierra_view.bib_record_holding_record_link bhl on bhl.holding_record_id = h.id
- inner join sierra_view.record_metadata rmb on rmb.id = bhl.bib_record_id
+  ) as attached_nonmatching_inums,
+  'b' || rmb.record_num || 'a' as bnum, b.bcode1 as blvl
+  from sierra_view.holding_record h
+  inner join sierra_view.holding_record_location hl on hl.holding_record_id = h.id
+  inner join sierra_view.holding_record_item_record_link hil on hil.holding_record_id = h.id
+  inner join sierra_view.record_metadata rm on rm.id = h.id
+  inner join sierra_view.item_record i on i.id = hil.item_record_id and i.is_suppressed = 'f' and i.location_code != hl.location_code
+  inner join sierra_view.bib_record_holding_record_link bhl on bhl.holding_record_id = h.id
+ inner join sierra_view.bib_record b on b.id = bhl.bib_record_id and b.bcode3 not in ('d', 'n', 'c')
+  inner join sierra_view.record_metadata rmb on rmb.id = bhl.bib_record_id
+ where h.is_suppressed = 'f'
+    and (b.bcode1 in ('b', 'i', 's') or hl.location_code ~ '^(m|n)' or i.location_code ~ '^(m|n)')
+ order by hl.location_code, attached_item_locs, cnum
 
 ===Davis AC-AZ holdings records bad location===
  select 'i' || rm.record_num || 'a' as inum, 'b' || rmb.record_num || 'a' as bnum, b.bcode1, b.bcode3, i.location_code, v.field_content as item_callno, regexp_replace(v.field_content, '\|.', ' ', 'g') as cleaner_callno
