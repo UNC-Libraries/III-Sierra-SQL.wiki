@@ -1360,6 +1360,29 @@ ORDER BY GiftNotes, iv.location_code ASC
 
 </pre>
 
+==Query to identify "nuisance" URLS==
+
+<pre>
+/*Pull bib records with 856 "nuisance" links. Run quarterly. Just update the dates in the script with each run.
+You may also have to update the parameters as well. These are based on the Deletes documented in the wiki at
+https://internal.lib.unc.edu/wikis/staff/index.php/F.3.1_Extended_guidelines_and_examples_for_856_indicators
+*/
+
+ SELECT 'b' || rm.record_num || 'a' AS bnum
+      
+ FROM   sierra_view.varfield v
+
+ INNER JOIN sierra_view.bib_record br on br.id = v.record_id
+ INNER JOIN sierra_view.record_metadata rm on rm.id = br.id
+
+ WHERE  
+			br.cataloging_date_gmt BETWEEN to_date('07/01/2017', 'MM/DD/YYYY') AND to_date('03/27/2018', 'MM/DD/YYYY')
+			AND v.marc_tag = '856'
+			AND	v.field_content NOT ILIKE '%|xchk%' --this removes URL's that Connie has vetted
+      AND (v.field_content ILIKE ANY('{%buchcover%,%contributor biographical%,%cover image%,%klappentext%,%preliminary pages%,%publisher description%,%publisher information%,%publisher home page%,%reviews of resource%,%sample text%,%ausfuhrliche beschreibung%,%credits from Internet Movie database%,%notice et cote du catalogue%}')
+      OR (v.field_content ILIKE '%more info%' AND v.field_content NOT ILIKE '%savine%' AND v.field_content NOT ILIKE '%russia beyond russia%'))
+
+</pre>
 
 
 =Queries to summarize, count, etc.=
