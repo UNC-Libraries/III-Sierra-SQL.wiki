@@ -1360,6 +1360,43 @@ ORDER BY GiftNotes, iv.location_code ASC
 
 </pre>
 
+==Query to pull Active NCC items==
+
+<pre>
+/*Pulls information from active NCC (wb*) items (i.e. the script eliminates Withdrawn, Lost and In Process items). 
+Provides assorted info on the Items and the Title associated with each.
+Per request of Eileen Dewitya
+*/
+
+SELECT
+		ir.barcode,
+		'i'||iv.record_num||'a' AS ItemNumber,
+		iv.location_code, 
+		iv.item_status_code,
+                iv.itype_code_num AS ItemType,
+		ir.call_number,
+		iv.copy_num,
+		(
+                  SELECT STRING_AGG(v.field_content, ' ; ')
+                  FROM sierra_view.varfield v
+                  WHERE v.record_id = iv.id
+                  AND v.varfield_type_code = 'v'
+                ) AS VolInfo,
+		rp.best_title
+
+ FROM
+   sierra_view.item_view iv
+ INNER JOIN sierra_view.item_record_property ir on ir.item_record_id = iv.id
+	AND (iv.location_code ILIKE 'wb%') AND iv.item_status_code NOT IN ('w', 'd', 'p')
+ INNER JOIN sierra_view.bib_record_item_record_link br on br.item_record_id = iv.id
+ INNER JOIN sierra_view.bib_record_property rp on rp.bib_record_id = br.bib_record_id
+
+
+ORDER BY
+	ir.call_number ASC
+
+</pre>
+
 ==Query to identify "nuisance" URLS==
 
 <pre>
