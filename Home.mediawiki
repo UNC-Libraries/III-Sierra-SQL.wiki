@@ -871,6 +871,13 @@ Used to determine whether such 690s tend to be genre or subject headings.
  from sierra_view.bib_view
  where record_num in ('4895022', '5191508', '6227008');
 
+==bnums and 001s for selected collections==
+ select 'b' || rm.record_num || 'a', v001.field_content
+ from sierra_view.varfield v
+ inner join sierra_view.record_metadata rm on rm.id = v.record_id
+ inner join sierra_view.varfield v001 on v001.record_id = rm.id and v001.marc_tag = '001'
+ where v.marc_tag = '773'
+   and v.field_content like '%|tEbscohost ebooks (online collection). Via NCLive%'
 
 ==Get all ISBNs from selected collections (e.g. for JSTOR DDA)==
  SELECT 'b' || rm.record_num || 'a' as bnum, v.field_content as collection,
