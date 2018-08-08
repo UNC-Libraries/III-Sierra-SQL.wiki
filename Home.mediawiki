@@ -1315,6 +1315,13 @@ Three queries collected here for now. It's not clear if these need to be scoped 
  where i.location_code in ('ddca', 'ddcb', 'ddcc', 'ddda', 'dhca')
  order by v.field_content ASC
 
+==Ethiopic script outside of 880 (records break Endeca Forge)==
+ select 'b' || rm.record_num || 'a', *
+ from sierra_view.varfield v
+ inner join sierra_view.record_metadata rm on rm.id = v.record_id and rm.record_type_code = 'b'
+ where v.marc_tag != '880'
+   and v.field_content ~ '[\u1200-\u137F]'
+
 ==Annual GiftCat Report for Fiscal Services==
 This pulls data that Fiscal Services needs to report to the State each year.  To use this code, the USER MUST UPDATE THE DATES TO REFLECT THE APPROPRIATE TIME PERIOD. Those reporting periods may change year to year.
 Then within that time frame the query looks for items with "Giftcat" in the Item Notes (x) or Item Gift (w) fields.
