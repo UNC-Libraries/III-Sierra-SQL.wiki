@@ -1322,6 +1322,47 @@ Three queries collected here for now. It's not clear if these need to be scoped 
  where v.marc_tag != '880'
    and v.field_content ~ '[\u1200-\u137F]'
 
+==Identify lsc holds and the lsc_holds.pl run that reported them==
+ select
+   case
+   when h2.run = 'late'
+     then to_char(placed_gmt, 'YYYYMMDD')
+   when to_char(placed_gmt, 'dy') = 'sat'
+     then to_char(placed_gmt + INTERVAL '2 days', 'YYYYMMDD')
+   when to_char(placed_gmt, 'dy') = 'sun'
+     then to_char(placed_gmt + INTERVAL '1 days', 'YYYYMMDD')
+   when placed_gmt::time < make_time(6, 30,0)
+     then to_char(placed_gmt, 'YYYYMMDD')
+   else to_char(placed_gmt + INTERVAL '1 days', 'YYYYMMDD')
+   end as run_date
+ ,  h2.run
+ --, to_char(placed_gmt, 'dy') as day_placed
+ , i.barcode as item_barcode
+ , p.barcode as patron_barcode
+ , concat_ws (' ', pnf.last_name, pnf.first_name, pnf.middle_name, pnf.suffix) as patron
+ , h.placed_gmt
+ , brp.best_title as title
+ , brp.best_author as author
+ --, *
+ from sierra_view.hold h
+ inner join ( select id, case
+   when to_char(placed_gmt, 'dy') in ('sat', 'sun')
+     then 'early'
+   when placed_gmt::time >= make_time(6, 30,0) and placed_gmt::time < make_time(12, 0,0)
+     then 'late'
+   else 'early'
+   end as run
+ from sierra_view.hold ) h2 on h2.id = h.id
+ inner join sierra_view.item_view i on i.id = h.record_id
+ inner join sierra_view.patron_view p on p.id = h.patron_record_id
+ inner join sierra_view.patron_record_fullname pnf on pnf.patron_record_id = p.id
+ inner join sierra_view.bib_record_item_record_link bil on bil.item_record_id = i.id
+ inner join sierra_view.bib_record b on b.id = bil.bib_record_id
+ inner join sierra_view.bib_record_property brp on brp.bib_record_id = b.id
+ and i.location_code in ('trln', 'troup')
+ --where to_char(placed_gmt, 'dy') = 'friday'
+ order by h.placed_gmt
+
 ==Annual GiftCat Report for Fiscal Services==
 This pulls data that Fiscal Services needs to report to the State each year.  To use this code, the USER MUST UPDATE THE DATES TO REFLECT THE APPROPRIATE TIME PERIOD. Those reporting periods may change year to year.
 Then within that time frame the query looks for items with "Giftcat" in the Item Notes (x) or Item Gift (w) fields.
