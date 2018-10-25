@@ -148,7 +148,7 @@ Refer to [https://intranet.lib.unc.edu/wikis/staff/index.php/DATA_Check/clean_up
    and v.field_content not like '|tOCLC WorldShare Collection Manager managed collection.%'
    and v.field_content !~ '\|[7db]|\|w\(|\|x\d';
 
-==Authority Record Pull==
+==Authority record pull==
 Use this pull Authority file numbers. Export these to Excel and then use vlookup to identify those, which match the LTI Authority File Name Deletes.
 
 <pre>
