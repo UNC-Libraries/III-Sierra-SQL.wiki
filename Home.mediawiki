@@ -151,7 +151,6 @@ Refer to [https://intranet.lib.unc.edu/wikis/staff/index.php/DATA_Check/clean_up
 ==Authority record pull==
 Use this pull Authority file numbers. Export these to Excel and then use vlookup to identify those, which match the LTI Authority File Name Deletes.
 
-<pre>
 SELECT
 	(SELECT    
 	ltrim(split_part(v.field_content,' |z',1),'|a') as OCLCAuthNum
@@ -163,9 +162,6 @@ inner join sierra_view.authority_view a ON a.id = v.record_id
  
 WHERE v.marc_tag = '010' AND v.field_content like '%n%'
 ;
-</pre>
-
-
 ==Bib 001s with alphabetic suffixes==
  select
     v.field_content, bp.material_code
