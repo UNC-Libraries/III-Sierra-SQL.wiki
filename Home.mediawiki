@@ -149,7 +149,7 @@ Refer to [https://intranet.lib.unc.edu/wikis/staff/index.php/DATA_Check/clean_up
    and v.field_content !~ '\|[7db]|\|w\(|\|x\d';
 
 ==Authority record pull==
-Use this pull Authority file numbers. Export these to Excel and then use vlookup to identify those, which match the LTI Authority File Name Deletes.
+Use this to pull Authority file numbers. Export these to Excel and then use vlookup to identify those, which match the LTI Authority File Name Deletes.
 <pre>
 SELECT
 	(SELECT    
@@ -162,7 +162,7 @@ inner join sierra_view.authority_view a ON a.id = v.record_id
  
 WHERE v.marc_tag = '010' AND v.field_content like '%n%'
 ;
-<pre/>
+</pre>
 
 ==Bib 001s with alphabetic suffixes==
  select
