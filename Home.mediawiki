@@ -1,20 +1,20 @@
 This page contains SQL queries for Sierra and Postgres. The initial set of queries was converted from existing Millennium/Oracle queries that can be found at: [https://intranet.lib.unc.edu/wikis/staff/index.php/Millennium_SQL_Queries Millennium SQL Queries (UNC Staff Wiki)]
 
-=General examples (snippets)=
+=general examples (snippets)=
 
-==Make record_num searchable in Sierra==
+==make record_num searchable in sierra==
 Append 'a'; prepend 'b', 'i', etc.
  'b' || record_num || 'a'
  'i' || record_num || 'a'
  and so on
 
-==Querying by a specific date==
+==querying by a specific date==
  WHERE
    record_last_updated_gmt > TO_DATE('2015-08-05', 'YYYY-MM-DD')
 
 Postgres date format codes: https://www.techonthenet.com/postgresql/functions/to_date.php
 
-==Querying for a relative time/date (i.e. in the last hour, etc.)==
+==querying for a relative time/date (i.e. in the last hour, etc.)==
 This example will find records updated in the last 60 minutes:
  WHERE
    record_last_updated_gmt > (localtimestamp - interval '60 minute')
@@ -25,7 +25,7 @@ This example will find records updated in the last 1.5 days (36 hours = 2160 min
 
 Postgres time functions and operators: https://www.postgresql.org/docs/9.1/static/functions-datetime.html
 
-==Exclude locations from your query results==
+==exclude locations from your query results==
 *Add the following to the WHERE section of your query.
 *Used in a query where the set is already narrowed down to only bib records, adding the following would further narrow to exclude any bib with locations beginning with k, no, or w.
  and NOT EXISTS (SELECT * from sierra_view.bib_record_location ll
@@ -35,7 +35,7 @@ Postgres time functions and operators: https://www.postgresql.org/docs/9.1/stati
                          OR ll.location_code like 'w%')
                  )
 
-==All locations for each bib (string aggregation)==
+==all locations for each bib (string aggregation)==
 *Returns record number/key and list of comma separated locations for that bib – collapses multiple rows from the locations table into one row per record number
 *Will be most useful as a join expression, so you can output the locations for some set of bib records
  SELECT	bib_record_id,
@@ -70,20 +70,20 @@ Postgres time functions and operators: https://www.postgresql.org/docs/9.1/stati
      and brl.location_code != 'multi') as bib_locs,
  from...
 
-==All locations for each item (string aggregation)==
+==all locations for each item (string aggregation)==
  (select STRING_AGG(distinct i.location_code, ',')
    from sierra_view.bib_record_item_record_link bil
    inner join sierra_view.item_record i on i.id = bil.item_record_id
    where bil.bib_record_id = rm.id) as item_locs
 
-==Return multiple columns for different var_fields==
+==return multiple columns for different var_fields==
 See [[Home#Bib_500s_and_588s_for_ebooks_without_Law_HSL_or_Wilson_locations_and_not_from_Marcive_or_SerialsSolutions_which_have_title_from_in_the_field | this query below]] for an example of this
 
 
 
-=Specific Queries=
+=specific queries=
 
-==Active items in the LSC==
+==active items in the lsc==
 Finds all "active" UnL materials in the LSC. It filters items in HSL and the two private collections: MRC unprocessed and Archives special. It lso filters items that are in process, withdrawn or declared lost.
 
 <pre>
@@ -108,9 +108,9 @@ ORDER BY
 	i.location_code ASC
 </pre>
 
-==Audit ebook 773s==
+==audit ebook 773s==
 Refer to [https://intranet.lib.unc.edu/wikis/staff/index.php/DATA_Check/clean_up_773_coding_in_collection_records recurring task instructions (STAFF WIKI)] for how these are used
-===Part 1===
+===part 1===
  SELECT
   v.field_content,
   COUNT(v.record_id)     
@@ -126,7 +126,7 @@ Refer to [https://intranet.lib.unc.edu/wikis/staff/index.php/DATA_Check/clean_up
   AND v.field_content ~ '\(online collection\)|Undergraduate library Kindle ebook collection'
  GROUP BY v.field_content
  ORDER BY v.field_content ASC;
-===Part 2===
+===part 2===
  select 'b' || rm.record_num || 'a' AS bnum,
          brp.material_code,
          (SELECT STRING_AGG(Trim(trailing FROM brl.location_code), ', ' order by id)
@@ -148,7 +148,7 @@ Refer to [https://intranet.lib.unc.edu/wikis/staff/index.php/DATA_Check/clean_up
    and v.field_content not like '|tOCLC WorldShare Collection Manager managed collection.%'
    and v.field_content !~ '\|[7db]|\|w\(|\|x\d';
 
-==Authority record pull==
+==authority record pull==
 Use this to pull Authority file numbers. Export these to Excel and then use vlookup to identify those, which match the LTI Authority File Name Deletes.
 <pre>
 SELECT
@@ -156,7 +156,6 @@ SELECT
 	ltrim(split_part(v.field_content,' |z',1),'|a') as OCLCAuthNum
   )
  , 'a'|| record_num || 'a' as SierraAuthRecordNum
-
 from sierra_view.varfield v 
 inner join sierra_view.authority_view a ON a.id = v.record_id
  
@@ -164,7 +163,7 @@ WHERE v.marc_tag = '010' AND v.field_content like '%n%'
 ;
 </pre>
 
-==Bib 001s with alphabetic suffixes==
+==bib 001s with alphabetic suffixes==
  select
     v.field_content, bp.material_code
  from
@@ -179,7 +178,7 @@ WHERE v.marc_tag = '010' AND v.field_content like '%n%'
     AND bp.bib_record_id = b.record_id;
 *~* supplies the case-insensitive parameter
 
-==Bib 856 40s not on e-records==
+==bib 856 40s not on e-records==
  select 'b' || b.record_num || 'a' as bnum,
       bp.bib_level_code,
       bp.material_code,
@@ -230,7 +229,7 @@ WHERE v.marc_tag = '010' AND v.field_content like '%n%'
                  and (bl.location_code like 'e%')
      );
 
-==Bib 856s with invalid subfield tags (indicating probable bad pipe characters in URL)==
+==bib 856s with invalid subfield tags (indicating probable bad pipe characters in url)==
  SELECT 'b' || rm.record_num || 'a' AS bnum,
         v.field_content
  FROM   sierra_view.varfield v
@@ -239,7 +238,7 @@ WHERE v.marc_tag = '010' AND v.field_content like '%n%'
  WHERE  v.marc_tag = '856'
         AND v.field_content ~ '\|[^abcdfhijklmnopqrstuvwxyz2368]'
 
-==Bib 856s with more than one |u==
+==bib 856s with more than one |u==
  SELECT 'b' || rm.record_num || 'a' AS bnum,
         v.marc_ind1,
         v.marc_ind2,
@@ -250,7 +249,7 @@ WHERE v.marc_tag = '010' AND v.field_content like '%n%'
  WHERE  v.marc_tag = '856'
         AND v.field_content ~ '\|u.*\|u'
 
-==Variable fields in unsuppressed bibs using OCLC-style dagger subfield delimiter instead of Sierra pipe==
+==variable fields in unsuppressed bibs using oclc-style dagger subfield delimiter instead of sierra pipe==
 (Or approximation of the above...)
 
  SELECT
@@ -266,7 +265,7 @@ WHERE v.marc_tag = '010' AND v.field_content like '%n%'
  INNER JOIN sierra_view.record_metadata rm ON rm. ID = v.record_id
  WHERE
    v.field_content ~ 'ǂ'
-==Bibs unsuppressed and HAS cat date, with NO unsuppressed items, holdings, or order records==
+==bibs unsuppressed and __has__ cat date, with __no__ unsuppressed items, holdings, or order records==
 This query has to exclude e-resource bibs, which by design have all their attached records suppressed. It does this by excluding records with any bib locations starting with e. It is Kristina's understanding that any noheb-type item/holdings/order location should scope within III to include a bib location starting with e. 
  SELECT 'b' || b.record_num || 'a' AS bib_rec_key,
         locs.locations,
@@ -304,7 +303,7 @@ This query has to exclude e-resource bibs, which by design have all their attach
                        WHERE  b.id = bl.bib_record_id
                               AND bl.location_code LIKE 'e%');
 
-==Bibs unsuppressed and NO cat date, with NO unsuppressed items, holdings, or order records==
+==bibs unsuppressed and __no__ cat date, with __no__ unsuppressed items, holdings, or order records==
  SELECT 'b' || b.record_num || 'a' as bib_rec_key,
         locs.locations,
        to_char(b.record_creation_date_gmt, 'YYYY-MM-DD') as "created date"
@@ -336,7 +335,7 @@ This query has to exclude e-resource bibs, which by design have all their attach
                   AND o.is_suppressed <> 't')
                   ;
 
-==Items linked to more than one bib record, where icode2 is not set as linked or bound with – includes suppressed items (icode2 = n) that lack internal note about linked records <code>(Wanda)</code>==
+==items linked to more than one bib record, where icode2 is not set as linked or bound with – includes suppressed items (icode2 = n) that lack internal note about linked records <code>(wanda)</code>==
  select 'i' || rm.record_num || 'a' as item_rec_num
       , linkct.lbibs as linked_bib_count
       , (select string_agg('b' || rm2.record_num || 'a', ', ' ORDER BY rm2.record_num ASC)
@@ -370,7 +369,7 @@ This query has to exclude e-resource bibs, which by design have all their attach
               or (i.icode2 = 'n' and vln.field_content is null)
         group by item_rec_num, linkct.item_record_id, linkct.lbibs, i.icode2, i.item_status_code, i.location_code
 
-==Bibs with more than one instance of a given field==
+==bibs with more than one instance of a given field==
 Query now depends on whether field is a control field or variable field.
 ===control field===
  SELECT
@@ -393,7 +392,7 @@ Query now depends on whether field is a control field or variable field.
  GROUP BY
     bnum HAVING COUNT(*) > 1;
 
-==Items (non-e-format, based on location code) attached to e-bibs (based on material_code / mat_type)==
+==items (non-e-format, based on location code) attached to e-bibs (based on material_code / mat_type)==
  select i.location_code, 'i' || i.record_num as inum, 'b' || b.record_num as bnum, br.material_code, i.itype_code_num as itemType, i.item_status_code as itemStatus
  from sierra_view.item_view i, sierra_view.bib_view b, sierra_view.bib_record_property br, sierra_view.bib_record_item_record_link L
  where br.material_code in ('s', 'w', 'z')
@@ -402,7 +401,7 @@ Query now depends on whether field is a control field or variable field.
  and L.bib_record_id = b.id
  and br.bib_record_id = b.id;
 
-==Bibs where III Bib Level (bcode1) != MARC LDR/07==
+==bibs where iii bib level (bcode1) != marc ldr/07==
  SELECT
    'b' || rm.record_num || 'a' AS bnum,
    br.bcode1,
@@ -421,7 +420,7 @@ Query now depends on whether field is a control field or variable field.
  WHERE
    br.bcode1 != ldr.blvl
 
-==Bibs where 008 lang = kor, but III fixed field Language != kor==
+==bibs where 008 lang = kor, but iii fixed field language != kor==
  SELECT
   'b' || bv.record_num || 'a' AS bnum
  FROM
@@ -434,7 +433,7 @@ Query now depends on whether field is a control field or variable field.
  WHERE
   bv.language_code != 'kor'
 
-==Bibs where 008 lang != kor, but III fixed field Language = kor==
+==bibs where 008 lang != kor, but iii fixed field language = kor==
  SELECT
    'b' || bv.record_num || 'a' AS bnum
  FROM
@@ -449,7 +448,7 @@ Query now depends on whether field is a control field or variable field.
  WHERE
    bv.language_code = 'kor'
 
-==Bibs with holdings record(s) for a location but no item record(s) for that location==
+==bibs with holdings record(s) for a location but no item record(s) for that location==
  (select
    'b' || b.record_num AS bnum
  from
@@ -473,13 +472,13 @@ Query now depends on whether field is a control field or variable field.
      i.location_code like 'xc%')
  ;
 
-==Bibs unsuppressed - Count of==
+==bibs unsuppressed - count of==
  select count(b.id)
  from sierra_view.bib_view b
  where b.bcode3 not in ('d', 'n', 'c');
 *Using bib_record (and .record_id) rather than bib_view (and .id) reporting more accurate results due to presumed sync issues prior to Sierra migration completion
 
-==Items in a location, returning input for Endeca args_extract==
+==items in a location, returning input for endeca args_extract==
  SELECT DISTINCT 'b' || b.record_num as bnum,
                  to_char(b.cataloging_date_gmt, 'YYYYMMDD'),
                  br.material_code
@@ -492,7 +491,7 @@ Query now depends on whether field is a control field or variable field.
          AND b.id = L.bib_record_id
          AND i.id = L.item_record_id;
 
-==Items last checked in within the last 18 hours, NOT in reserve locations (remove NOT to get only those in reserve locations)==
+==items last checked in within the last 18 hours, __not__ in reserve locations (remove "not" to get only those in reserve locations)==
  SELECT 'i' || i.record_num AS inum,
          i.item_status_code,
          TO_CHAR(i.last_checkin_gmt, 'MM/DD/YYYY HH24:MI')   AS chkin,
@@ -508,7 +507,7 @@ Query now depends on whether field is a control field or variable field.
  ORDER BY i.last_checkin_gmt DESC
  ;
 
-==Items recently checked out (last hour)==
+==items recently checked out (last hour)==
  SELECT
      to_char(c.checkout_gmt, 'MM/DD/YYYY HH24:MI') as checkedout,
      'b' || v.record_num AS bnum,
@@ -520,7 +519,7 @@ Query now depends on whether field is a control field or variable field.
          AND v.marc_tag = '245'
      order by c.checkout_gmt DESC;
 
-==Items placed on hold in the last 24 hours==
+==items placed on hold in the last 24 hours==
  SELECT 'i' || i.record_num as inum, TO_CHAR(h.placed_gmt, 'YYYY/MM/DD HH24:MI:SS'), 'b' || b.record_num as bib, v.field_content as barcode, i.location_code
          from sierra_view.hold h
    INNER JOIN sierra_view.bib_record_item_record_link l ON h.record_id = l.item_record_id
@@ -531,7 +530,7 @@ Query now depends on whether field is a control field or variable field.
          where h.placed_gmt >= (localtimestamp - interval '24 hour')
          order by h.placed_gmt;
 
-==Items that have never circulated==
+==items that have never circulated==
 This first query is the equivalent of what we were using with Millennium. It yields unsuppressed items that have never been checked in (have null last_checkin_gmt fields). So, it includes unsuppressed items that are currently checked out, so long as they have never been checked in:
  select 'i' || record_num || 'a' as inum
       , i.item_status_code
@@ -555,7 +554,7 @@ This second query gets unsuppressed items that have never been checked out. It y
    and not exists (select * from sierra_view.checkout chk where chk.item_record_id = i.id)
  order by i.location_code
 
-==Items with more than one instance of a given field==
+==items with more than one instance of a given field==
 This example finds records with more than one barcode field:
  SELECT
      'i' || i.record_num || 'a' AS inum
@@ -568,7 +567,7 @@ This example finds records with more than one barcode field:
  GROUP BY
      i.record_num HAVING COUNT(*) > 1;
 
-==Items with more than one instance of a given field, listing the values of that field==
+==items with more than one instance of a given field, listing the values of that field==
  select 'i' || vf.record_num || 'a' AS "item_num",
      vf.varfield_type_code AS "field type",
      vf.occ_num AS "field_order",
@@ -584,7 +583,7 @@ This example finds records with more than one barcode field:
  WHERE vf.varfield_type_code = 'c'
  order by vf.record_id ASC;
 
-==Items for the main UL collection and Reserves==
+==items for the main ul collection and reserves==
 <pre>
 /*This pulls items for the main Robert House UL collection and UL Reserves.
 It does NOT include the MRC or the MRC's TRLN holdings (TRULS and TRULV)
@@ -617,7 +616,7 @@ ORDER BY
    i.location_code ASC
 </pre>
 
-==Count occurrence of MARC tags across the catalog==
+==count occurrence of marc tags across the catalog==
  select
      v.marc_tag, count(v.marc_tag)
  from
@@ -627,7 +626,7 @@ ORDER BY
      AND b.record_id = v.record_id
  group by v.marc_tag;
 
-==List bnums containing 856 |u that is longer than 300 characters, ordered by |u length==
+==list bnums containing 856 |u that is longer than 300 characters, ordered by |u length==
  SELECT
    'b' || rm.record_num || 'a' AS bnum,
    CHAR_LENGTH(sf. CONTENT)AS URLlength,
@@ -643,7 +642,7 @@ ORDER BY
  ORDER BY
    CHAR_LENGTH(sf. CONTENT)DESC;
 
-==Bib 020s from records where any 020 contains more than one |a==
+==bib 020s from records where any 020 contains more than one |a==
 Returns ALL 020s from any record with a repeated 020|a
  SELECT 'b' || relbibs.record_num || 'a' AS bnum,
         allbibs.varfield_type_code,
@@ -670,7 +669,7 @@ Returns ALL 020s from any record with a repeated 020|a
  ON allbibs.record_id = relbibs.record_id
  ORDER by bnum ASC;
 
-==(Selected) Bib marc fields where count of subfield a does not equal 1==
+==(selected) bib marc fields where count of subfield a does not equal 1==
  select 'b' || rm.record_num || 'a' as bnum
       , b.bcode3
       , case when v.field_content !~ '\|a' then 'none' else 'multi' end as sf_count
@@ -690,7 +689,7 @@ Returns ALL 020s from any record with a repeated 020|a
  where (v.field_content !~ '\|a' or v.field_content ~ '\|a.*\|a')
  order by creation_date_gmt
 
-==Bib variable fields that are too long (primarily used to identify long notes fields that need to be split up for Endeca ingest)==
+==bib variable fields that are too long (primarily used to identify long notes fields that need to be split up for endeca ingest)==
 ===based on char length===
  select
  'b' || b.record_num as bnum, octet_length(v.field_content) as octet_length, length(v.field_content) as char_length, *
@@ -709,7 +708,7 @@ Returns ALL 020s from any record with a repeated 020|a
      AND b.id = v.record_id;
 *measuring the octet length directly cuts the number of results down to ~680 from ~2400, and should still identify fields with a length of >4k bytes. Perhaps a useful alternative, perhaps not.
 
-==Items with barcodes that do not match known valid barcode patterns==
+==items with barcodes that do not match known valid barcode patterns==
  select 'i' || i.record_num AS inum,
         i.location_code,
         i.item_status_code,
@@ -752,7 +751,7 @@ Returns ALL 020s from any record with a repeated 020|a
  and NOT v.field_content ~ '^[01]\d{10}(-|[%.$+`])$' /* AAL Mill 11-char followed by punctuation: 
    00046484641- 00038189888` */
  ;
-==Bib 590s (all) from only records where a 590 has a repeated $a and 001 beginning with sse==
+==bib 590s (all) from only records where a 590 has a repeated $a and 001 beginning with sse==
 Use as pattern for any time you need to get all occurrences of a field from only those records where at least one instance of that field meets criteria
  SELECT 'b' || b.record_num || 'a' as bnum,
          v.field_content as note
@@ -772,7 +771,7 @@ Use as pattern for any time you need to get all occurrences of a field from only
                  and vd.field_content ~ '\|a.*\|a')
                  ;
 
-==Bib 500s and 588s for ebooks without Law, HSL, or Wilson locations, and not from Marcive or SerialsSolutions, which have 'title from' in the field==
+==bib 500s and 588s for ebooks without law, hsl, or wilson locations, and not from marcive or serialssolutions, which have 'title from' in the field==
 <div id="multiple_varfields_query_example"></div>
  select 'b' || b.record_num || 'a' AS bnum,
         vc.field_content as coll,
@@ -805,7 +804,7 @@ Use as pattern for any time you need to get all occurrences of a field from only
        )
    ;
 
-==Bib 008s - list of unique language codes used in catalog==
+==bib 008s - list of unique language codes used in catalog==
  select
   DISTINCT(concat(c.p35, c.p36, c.p37)) as lang_code
  from
@@ -815,7 +814,7 @@ Use as pattern for any time you need to get all occurrences of a field from only
  ;
 *Using concat(n1, n2, n3) rather than n1 || n2 || n3 preserves spaces (i.e. does not collapse "n e" into "ne")
 
-==Summary of local subject & genre headings used in unsuppressed MRC bib records==
+==summary of local subject & genre headings used in unsuppressed mrc bib records==
  SELECT
    tmp.marc_tag,
    tmp.heading,
@@ -852,7 +851,7 @@ Use as pattern for any time you need to get all occurrences of a field from only
  ORDER BY
    COUNT(*)DESC
 
-==Local 690 fields in records without MRC location==
+==local 690 fields in records without mrc location==
 Used to determine whether such 690s tend to be genre or subject headings.
 
  SELECT
@@ -880,7 +879,7 @@ Used to determine whether such 690s tend to be genre or subject headings.
  ORDER BY
    COUNT(v.field_content)DESC
 
-==Get Endeca bnum input for extract for list of bibs==
+==get endeca bnum input for extract for list of bibs==
  select 'b' || record_num AS bnum,
         to_char(cataloging_date_gmt, 'YYYYMMDD'),
         bcode2
@@ -895,7 +894,7 @@ Used to determine whether such 690s tend to be genre or subject headings.
  where v.marc_tag = '773'
    and v.field_content like '%|tEbscohost ebooks (online collection). Via NCLive%'
 
-==Get all ISBNs from selected collections (e.g. for JSTOR DDA)==
+==get all isbns from selected collections (e.g. for jstor dda)==
  SELECT 'b' || rm.record_num || 'a' as bnum, v.field_content as collection,
         vi.field_content as isbn, vt.field_content as title
  FROM sierra_view.varfield v
@@ -909,7 +908,7 @@ Used to determine whether such 690s tend to be genre or subject headings.
      or v.field_content like '%|tEbrary perpetual access (online collection). UNL via YBP%')
 
 
-==Get bibs with cat date in the future==
+==get bibs with cat date in the future==
 Adjust date as needed:
  SELECT 'b' || b.record_num || 'a' as bib_rec_key,
         locs.locations,
@@ -926,7 +925,7 @@ Adjust date as needed:
  WHERE b.cataloging_date_gmt > '2017-01-26'::date
        and r.id = b.id
 
-==Holdings record 866 fields (iii field tag = h) where the holdings record has more than 2 such 866 fields==
+==holdings record 866 fields (iii field tag = h) where the holdings record has more than 2 such 866 fields==
  SELECT
    *
  FROM
@@ -953,7 +952,7 @@ Adjust date as needed:
    v.record_num,
    v.occ_num ASC;
 
-==Holdings record numbers where holdings record is attached to a serial bib, is unsuppressed, contains more than one (h)863 field, and contains NO (h)866 field==
+==holdings record numbers where holdings record is attached to a serial bib, is unsuppressed, contains more than one (h)863 field, and contains __no__ (h)866 field==
 
  SELECT
    'c' || hr.record_num
@@ -991,7 +990,7 @@ Adjust date as needed:
    HAVING
      COUNT(*)> 1
 
-==Unsuppressed monograph bibs with >2 unsuppressed holdings attached, where bib locations include k*, no*, or mm*, with count of unsuppressed holdings==
+==unsuppressed monograph bibs with >2 unsuppressed holdings attached, where bib locations include k*, no*, or mm*, with count of unsuppressed holdings==
 
  SELECT
    'b' || rm.record_num || 'a' AS bnum,
@@ -1078,13 +1077,13 @@ Unsuppressed monograph bibs, with unsuppressed holdings for a location, which do
        )
  ORDER BY hL.location_code ASC
 
-==Bibs where marc field (e.g. 773) has incorrect field group tag (e.g. 'w')==
+==bibs where marc field (e.g. 773) has incorrect field group tag (e.g. 'w')==
  select * from sierra_view.varfield_view
  where marc_tag = '773'
  and record_type_code = 'b'
  and varfield_type_code != 'w'
 
-==MARC fields containing potential html tags==
+==marc fields containing potential html tags==
  SELECT 'b' || rm.record_num || 'a' as bnum, v001.field_content as _001, v.marc_tag, v.field_content
  FROM sierra_view.varfield v
  INNER JOIN sierra_view.bib_record b on b.record_id = v.record_id
@@ -1096,7 +1095,7 @@ Unsuppressed monograph bibs, with unsuppressed holdings for a location, which do
  WHERE
    v.field_content ~ '<[/a-zA-Z]'
 
-==MARC fields containing potential html entities==
+==marc fields containing potential html entities==
  SELECT 'b' || rm.record_num || 'a' as bnum, v001.field_content as _001, b.bcode3,
    v.marc_tag, v.field_content
  FROM sierra_view.varfield v
@@ -1109,7 +1108,7 @@ Unsuppressed monograph bibs, with unsuppressed holdings for a location, which do
  WHERE
    v.field_content ~ '&#?[a-z0-9]{2,25};'
 
-==Grouped bib creation date for recs w/ specific 773==
+==grouped bib creation date for recs w/ specific 773==
 normalize the 773 and prepend the index_tag ('t')
  SELECT DATE_TRUNC('day', record_creation_date_gmt), count(*)
  FROM sierra_view.phrase_entry phe
@@ -1118,7 +1117,7 @@ normalize the 773 and prepend the index_tag ('t')
  GROUP BY DATE_TRUNC('day', record_creation_date_gmt)
  ORDER BY DATE_TRUNC('day', record_creation_date_gmt)
 
-==Suppressed e-bibs (by location) with Under Authority Control 915==
+==suppressed e-bibs (by location) with under authority control 915==
  select distinct 'b' || rm.record_num || 'a'
  from sierra_view.bib_record b
  inner join sierra_view.record_metadata rm on rm.id = b.id
@@ -1128,7 +1127,7 @@ normalize the 773 and prepend the index_tag ('t')
    and v.marc_tag = '915' and v.field_content like '%Under Authority Control%'
  where b.bcode3 = 'n'
 
-==Find collections missing 506 fields==
+==find collections missing 506 fields==
 Returns: 
  - collection title from 773 field
  - count of all bib record with that 773 title
@@ -1190,7 +1189,7 @@ Returns:
    ) authct ON authct.colltitle = fullct.colltitle
  ORDER BY difference DESC
 
-==Diff two create lists / review files==
+==diff two create lists / review files==
 Supply list numbers in first CTE.
  with lists as (select 222 as list1   --enter list numbers here
                      , 242 as list2   --enter list numbers here
@@ -1231,7 +1230,7 @@ Supply list numbers in first CTE.
  inner join sierra_view.record_metadata rm on rm.id = diff.record_metadata_id
  order by diff.appears
 
-==ERM resource records w/ license info==
+==erm resource records w/ license info==
 This creates a list of resources and their license(s) if any. A separate record/row exists for each resource/license pair. When a resource or license record has multiple instances of the same kind of variable field, the STRING_AGG function is combining the values of each instance into a single result, with the values being separated by: "; " (semi-colon space). So a resource record with three separate subject fields in Sierra might have a "subjects" field in these results that looks like "Biology; Chemistry; Ecology". Resources with no license records attached can be excluded by changing one of the left joins to an inner join.
 
  SELECT 'e' || rm.record_num || 'a' AS resource_num,
@@ -1277,9 +1276,9 @@ This creates a list of resources and their license(s) if any. A separate record/
  LEFT JOIN sierra_view.record_metadata rml ON rml.id = rll.license_record_id
  ORDER BY rm.record_num
 
-==Holdings/item location mismatches, problem AC-AZ_call_no/location records==
+==holdings/item location mismatches, problem ac-az_call_no/location records==
 Three queries collected here for now. It's not clear if these need to be scoped differently or what fields need to be output.
-===Holdings/item location mismatches===
+===holdings/item location mismatches===
  select distinct 'c' || rm.record_num || 'a' as cnum, hl.location_code,-- i.location_code,
   (select string_agg(distinct subi.location_code, '; ')
            from sierra_view.holding_record_item_record_link sublink
@@ -1307,7 +1306,7 @@ Three queries collected here for now. It's not clear if these need to be scoped 
     and (b.bcode1 in ('b', 'i', 's') or hl.location_code ~ '^(m|n)' or i.location_code ~ '^(m|n)')
  order by hl.location_code, attached_item_locs, cnum
 
-===Davis AC-AZ holdings records bad location===
+===davis ac-az holdings records bad location===
  select 'i' || rm.record_num || 'a' as inum, 'b' || rmb.record_num || 'a' as bnum, b.bcode1, b.bcode3, i.location_code, v.field_content as item_callno, regexp_replace(v.field_content, '\|.', ' ', 'g') as cleaner_callno
  from sierra_view.item_record i
  inner join sierra_view.varfield v on v.record_id = i.id and v.varfield_type_code = 'c'
@@ -1319,7 +1318,7 @@ Three queries collected here for now. It's not clear if these need to be scoped 
  where i.location_code in ('ddca', 'ddcb', 'ddcc', 'ddda', 'dhca')
  order by v.field_content ASC
 
-===Davis AC-AZ item records bad location===
+===davis ac-az item records bad location===
  select 'i' || rm.record_num || 'a' as inum, 'b' || rmb.record_num || 'a' as bnum, b.bcode1, b.bcode3, i.location_code, v.field_content as item_callno, regexp_replace(v.field_content, '\|.', ' ', 'g') as cleaner_callno
  from sierra_view.item_record i
  inner join sierra_view.varfield v on v.record_id = i.id and v.varfield_type_code = 'c'
@@ -1331,14 +1330,14 @@ Three queries collected here for now. It's not clear if these need to be scoped 
  where i.location_code in ('ddca', 'ddcb', 'ddcc', 'ddda', 'dhca')
  order by v.field_content ASC
 
-==Ethiopic script outside of 880 (records break Endeca Forge)==
+==ethiopic script outside of 880 (records break endeca forge)==
  select 'b' || rm.record_num || 'a', *
  from sierra_view.varfield v
  inner join sierra_view.record_metadata rm on rm.id = v.record_id and rm.record_type_code = 'b'
  where v.marc_tag != '880'
    and v.field_content ~ '[\u1200-\u137F]'
 
-==Identify lsc holds and the lsc_holds.pl run that reported them==
+==identify lsc holds and the lsc_holds.pl run that reported them==
 ```sql
 select
   case
@@ -1382,7 +1381,7 @@ and i.location_code in ('trln', 'troup')
 order by h.placed_gmt
 ```
 
-==Annual GiftCat Report for Fiscal Services==
+==annual giftcat report for fiscal services==
 This pulls data that Fiscal Services needs to report to the State each year.  To use this code, the USER MUST UPDATE THE DATES TO REFLECT THE APPROPRIATE TIME PERIOD. Those reporting periods may change year to year.
 Then within that time frame the query looks for items with "Giftcat" in the Item Notes (x) or Item Gift (w) fields.
 It skips various locations: HSL, Law, the Wilson Specials (cuz they submit their own report) and the non-UnL affiliates like Highway Safety, Park Library of Journalism, NC Botanical Gardens... and it skips items that are backlogged or in process. It sorts on GiftNotes, then Location
@@ -1434,7 +1433,7 @@ ORDER BY GiftNotes, iv.location_code ASC
 
 </pre>
 
-==Query to pull Active NCC items==
+==query to pull active ncc items==
 
 <pre>
 /*Pulls information from active NCC (wb*) items (i.e. the script eliminates Withdrawn, Lost and In Process items). 
@@ -1494,7 +1493,7 @@ ORDER BY
 
 </pre>
 
-==Query to identify "nuisance" URLS==
+==query to identify "nuisance" urls==
 
 <pre>
 /*Pull bib records with 856 "nuisance" links. Run quarterly. Just update the dates in the script with each run.
@@ -1519,8 +1518,8 @@ https://internal.lib.unc.edu/wikis/staff/index.php/F.3.1_Extended_guidelines_and
 </pre>
 
 
-=Queries to summarize, count, etc.=
-==Most common field content==
+=queries to summarize, count, etc.=
+==most common field content==
 This query shows all unique field content values for a given MARC field, with a count of how many records each value appears in. 
 
 It is limited to unsuppressed bib records. 
