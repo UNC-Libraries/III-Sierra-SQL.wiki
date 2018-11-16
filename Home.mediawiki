@@ -1433,6 +1433,49 @@ ORDER BY GiftNotes, iv.location_code ASC
 
 </pre>
 
+==unsuppressed bib records with only 1 unsuppressed item, where that item is in a specified location==
+
+<pre>
+ SELECT
+   'b' || rm.record_num || 'a' AS bnum,
+   aggct.ict
+ FROM
+   (
+     SELECT
+       ubi.bib_record_id,
+       COUNT(ubi.bib_record_id)AS ict
+     FROM
+       (
+         SELECT DISTINCT
+           bi.bib_record_id,
+           bi.item_record_id
+         FROM
+           sierra_view.bib_record_item_record_link bi
+         INNER JOIN sierra_view.item_record ir ON ir. ID = bi.item_record_id
+         AND ir.is_suppressed = 'f'
+         AND ir.item_status_code = '-'
+         AND ir.location_code like 'dn%'
+         INNER JOIN sierra_view.bib_record br ON br. ID = bi.bib_record_id
+         AND br.is_suppressed = 'f'
+       )ubi
+     GROUP BY
+       ubi.bib_record_id
+     HAVING
+       COUNT(*) = 1
+   )aggct
+ INNER JOIN sierra_view.record_metadata rm ON rm. ID = aggct.bib_record_id
+ WHERE
+   NOT EXISTS(
+     SELECT
+       *
+     FROM
+       sierra_view.bib_record_item_record_link bi2
+     INNER JOIN sierra_view.item_record i ON bi2.item_record_id = i.id
+       AND i.location_code !~ '^dn'
+     WHERE
+       aggct.bib_record_id = bi2.bib_record_id
+   )
+</pre>
 ==query to pull active ncc items==
 
 <pre>
