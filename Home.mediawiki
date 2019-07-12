@@ -64,7 +64,7 @@ Postgres time functions and operators: https://www.postgresql.org/docs/9.1/stati
  select
    'b' || rm.record_num || 'a',
    v.field_content,
-   select STRING_AGG(brl.location_code, ',')
+   (select STRING_AGG(brl.location_code, ',')
      from sierra_view.bib_record_location brl
      where brl.bib_record_id = rm.id
      and brl.location_code != 'multi') as bib_locs,
