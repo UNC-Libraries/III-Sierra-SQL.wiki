@@ -1553,7 +1553,7 @@ https://internal.lib.unc.edu/wikis/staff/index.php/F.3.1_Extended_guidelines_and
 
 </pre>
 
-==query to find out of date GPO Permanent URLs (PURLs)
+==query to find out of date GPO Permanent URLs (PURLs)==
 The GPO has restructured a number of their PURL's. However, they have not necessarily been updated in OCLC. This check is run monthly to identify any out of date PURLs that may have come in with retrocon/new cataloging.
 
 <pre>
