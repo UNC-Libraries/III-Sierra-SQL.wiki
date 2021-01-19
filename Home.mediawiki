@@ -1574,6 +1574,57 @@ SELECT 'b' || rm.record_num || 'a' AS bnum,
         (v.marc_tag = '856' AND v.field_content ilike '%frwebgate\.access\.gpo\.gov%')
 </pre>
 
+==query to pull catstats data based on an item J note==
+Designed to pull new cataloging based on the J stats note. Eliminates any items which have the status of b (backlogged) w(withdrawn) d (declared lost) and p in process. NOTE: EACH YEAR THE CAT STAT NOTE NEEDS TO BE UPDATED IN THE QUERY
+<pre>
+ SELECT
+  'i' || i.record_num ||'a' AS iNum, 
+   i.location_code AS iLoc,
+   i.itype_code_num AS Itype,
+   i.item_status_code,
+ (	
+        SELECT STRING_AGG(v.field_content, ' ; ')
+        FROM sierra_view.varfield v
+        WHERE v.record_id = i.id
+        AND v.varfield_type_code = 'x'
+ ) AS xNotes,
+ (	
+        SELECT STRING_AGG(v.field_content, ' ; ')
+        FROM sierra_view.varfield v
+        WHERE v.record_id = i.id
+        AND v.varfield_type_code = 'j'
+ ) AS StatsNotes,
+ (
+	SELECT STRING_AGG('b' || b.record_num || 'a', ' ; ' order by b.record_num)
+        FROM sierra_view.bib_record_item_record_link br
+        INNER JOIN sierra_view.bib_view b on b.id = br.bib_record_id
+       	WHERE br.item_record_id = i.id
+   			
+ ) AS bNums,
+
+ (	SELECT STRING_AGG(to_char(b.cataloging_date_gmt, 'MM/DD/YYYY'),' ; ')
+	FROM sierra_view.bib_record_item_record_link br 
+        INNER JOIN sierra_view.bib_view b on b.id = br.bib_record_id
+	WHERE br.item_record_id = i.id
+ ) AS CatDate,
+
+ (
+	SELECT STRING_AGG(Trim(trailing FROM brl.location_code), ', ')
+        FROM sierra_view.bib_record_item_record_link br
+	INNER JOIN sierra_view.bib_record_location brl on brl.bib_record_id =  br.bib_record_id
+	WHERE br.item_record_id=i.id
+	AND brl.location_code != 'multi'
+             
+  ) AS BibLoc
+         
+FROM sierra_view.item_view i
+INNER JOIN sierra_view.varfield v on v.record_id = i.id
+
+WHERE
+	(varfield_type_code='j' and v.field_content LIKE '%Cataloged FY 2020-21%')
+	 AND i.item_status_code NOT IN ('b','w', 'd', 'p')
+</pre>
+
 
 =queries to summarize, count, etc.=
 ==most common field content==
