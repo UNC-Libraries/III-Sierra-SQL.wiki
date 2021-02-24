@@ -1614,6 +1614,28 @@ WHERE
 		 AND i.item_status_code NOT IN ('b','w', 'd', 'p')
 </pre>
 
+==query to pull cataloged and available East Asian titles==
+This verifies a cat date and that the title is not suppressed. 
+
+SELECT
+  'b' || bv.record_num || 'a' AS bnum,
+  to_char(
+	b.cataloging_date_gmt,
+	'MM/DD/YYYY'
+  ) AS CatDate,
+  b.language_code,
+  brp.best_title,
+  brp.material_code,
+  brp.publish_year
+
+ FROM
+  sierra_view.bib_record b
+  join sierra_view.bib_record_property brp on brp.bib_record_id = b.id
+  join sierra_view.bib_view bv on bv.id = b.id
+ WHERE
+  (b.language_code = 'kor' OR b.language_code = 'jpn' OR b.language_code = 'chi')
+  AND b.bcode3 != 'n' 
+  AND b.cataloging_date_gmt IS NOT NULL
 
 =queries to summarize, count, etc.=
 ==most common field content==
