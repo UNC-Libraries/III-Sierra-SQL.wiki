@@ -1469,7 +1469,7 @@ ORDER BY
        aggct.bib_record_id = bi2.bib_record_id
    )
 </pre>
-==query to pull active ncc items==
+==Identify active ncc items==
 
 <pre>
 /*Pulls information from active NCC (wb*) items (i.e. the script eliminates Withdrawn, Lost and In Process items). 
@@ -1529,7 +1529,7 @@ ORDER BY
 
 </pre>
 
-==query to identify "nuisance" urls==
+==identify possible "nuisance" urls==
 
 <pre>
 /*Pull bib records with 856 "nuisance" links. Run quarterly. Just update the dates in the script with each run.
@@ -1553,7 +1553,7 @@ https://internal.lib.unc.edu/wikis/staff/index.php/F.3.1_Extended_guidelines_and
 
 </pre>
 
-==query to find out of date GPO Permanent URLs (PURLs)==
+==find bad GPO Permanent URLs (PURLs)==
 The GPO has restructured a number of their PURL's. However, they have not necessarily been updated in OCLC. This check is run monthly to identify any out of date PURLs that may have come in with retrocon/new cataloging.
 
 <pre>
@@ -1574,7 +1574,7 @@ SELECT 'b' || rm.record_num || 'a' AS bnum,
         (v.marc_tag = '856' AND v.field_content ilike '%frwebgate\.access\.gpo\.gov%')
 </pre>
 
-==query to pull catstats data based on an item J note==
+==Capture catstats data based on an item J note==
 Designed to pull new cataloging based on the J stats note. Eliminates any items which have the status of b (backlogged) w(withdrawn) d (declared lost) and p in process. If an item is linked to more than one bib, it returns multiple entries for that item. This is deduped in later processing.
 NOTE: EACH YEAR THE CAT STAT NOTE NEEDS TO BE UPDATED IN THE QUERY
 <pre>
@@ -1614,7 +1614,7 @@ WHERE
 		 AND i.item_status_code NOT IN ('b','w', 'd', 'p')
 </pre>
 
-==query to pull cataloged and available East Asian titles==
+==Cataloged and available East Asian titles==
 This verifies a cat date and that the title is not suppressed. 
 
 SELECT
