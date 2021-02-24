@@ -1616,12 +1616,12 @@ WHERE
 
 ==Cataloged and available East Asian titles==
 This verifies a cat date and that the title is not suppressed. 
-
+<pre>
 SELECT
   'b' || bv.record_num || 'a' AS bnum,
   to_char(
-	b.cataloging_date_gmt,
-	'MM/DD/YYYY'
+    b.cataloging_date_gmt,
+   'MM/DD/YYYY'
   ) AS CatDate,
   b.language_code,
   brp.best_title,
@@ -1636,6 +1636,7 @@ SELECT
   (b.language_code = 'kor' OR b.language_code = 'jpn' OR b.language_code = 'chi')
   AND b.bcode3 != 'n' 
   AND b.cataloging_date_gmt IS NOT NULL
+</pre>
 
 =queries to summarize, count, etc.=
 ==most common field content==
