@@ -1633,7 +1633,7 @@ SELECT
   join sierra_view.bib_record_property brp on brp.bib_record_id = b.id
   join sierra_view.bib_view bv on bv.id = b.id
  WHERE
-  (b.language_code = 'kor' OR b.language_code = 'jpn' OR b.language_code = 'chi')
+  b.language_code IN ('kor','chi','jpn')
   AND b.bcode3 != 'n' 
   AND b.cataloging_date_gmt IS NOT NULL
 </pre>
