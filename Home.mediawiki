@@ -1638,6 +1638,39 @@ SELECT
   AND b.cataloging_date_gmt IS NOT NULL
 </pre>
 
+
+==Pulls Middle Eastern Area Studies stats for MEAS reporting==
+<pre>
+ SELECT
+     'i' || i.record_num ||'a' AS iNum, 
+      i.itype_code_num AS Itype,
+    (
+      SELECT STRING_AGG(v.field_content, ' ; ')
+      FROM sierra_view.varfield v
+      WHERE v.record_id = i.id
+      AND v.varfield_type_code = 'w'
+    ) AS GiftNotes,
+  
+  'b' || b.record_num || 'a' AS bNum,
+   to_char(b.cataloging_date_gmt, 'YYYY-MM-DD') as "CatDate",
+   b.language_code as Lang,
+   b. country_code as Ctry,
+   b.title as Title 
+	
+   
+FROM sierra_view.item_view i
+INNER JOIN sierra_view.varfield v on v.record_id = i.id
+inner join sierra_view.bib_record_item_record_link bil on bil.item_record_id = i.id
+inner join sierra_view.bib_view b on b.id = bil.bib_record_id
+WHERE
+	(varfield_type_code='j' and v.field_content LIKE '%Cataloged FY 2020-21%')
+
+	AND 
+	(b.language_code IN ('ara','heb','tur','arm','kur')
+	 OR b.country_code IN ('ae', 'ai', 'ba', 'cq', 'ft', 'gz', 'iq', 'ir', 'is', 'jo', 'ku', 'le', 'ly', 'mk', 'mr', 'mu', 'qa', 'sj', 'so', 'su', 'sy', 'ti', 'ts', 'tu', 'ua', 'wj', 'ye'))
+ORDER by b.language_code, b.title ASC
+</pre>
+
 =queries to summarize, count, etc.=
 ==most common field content==
 This query shows all unique field content values for a given MARC field, with a count of how many records each value appears in. 
