@@ -1472,8 +1472,6 @@ ORDER BY
 ==NCC inventory==
 Pulls information from active NCC items (i.e. the script eliminates Withdrawn, Lost and In Process items). 
 Provides assorted info on the Items and the Title associated with it per the request of Eileen Dewitya.
-Per request of Eileen Dewitya
-
 For post processing, running dup remover on Inum just to be paranoid. 
 YOu can translate item type codes into human labels by doing a vlookup against the table on https://afton.lib.unc.edu:4444/itypes/
 
