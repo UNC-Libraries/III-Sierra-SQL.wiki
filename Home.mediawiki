@@ -1472,9 +1472,9 @@ ORDER BY
 ==NCC inventory==
 Pulls information from active NCC items (i.e. the script eliminates Withdrawn, Lost and In Process items). 
 Provides assorted info on the Items and the Title associated with it per the request of Eileen Dewitya.
-For post processing, 
-If you want unique items, run dedupe on the item number (as it can get multiple entries due to linked records)  
-YOu can translate item type codes into human labels with a vlookup. Current item tables are online at https://afton.lib.unc.edu:4444/itypes/
+
+For post processing: for unique items, run dedupe on the item number (as it can get multiple entries due to linked records). Also, you can  
+translate item type codes into human labels with a vlookup. Current item code/label table is online at https://afton.lib.unc.edu:4444/itypes/
 
 <pre>
 SELECT
