@@ -1675,6 +1675,33 @@ WHERE
 ORDER by b.language_code, b.title ASC
 </pre>
 
+==Find all graphic novels (coded 6) in Sierra==
+User can turn on|off a language code if they wish
+<pre>
+SELECT
+  'b' || bv.record_num || 'a' AS bnum,
+   bv.language_code,
+   brl.location_code,
+	 brc.call_number_prefix AS CallNoBase,
+   brp.best_title,
+	 brp.best_author,
+	 brp.publish_year
+ FROM
+  sierra_view.bib_view bv
+ INNER JOIN sierra_view.control_field cf ON bv. ID = cf.record_id
+ INNER JOIN sierra_view.bib_record_property brp on brp.bib_record_id = bv.id
+ INNER JOIN sierra_view.bib_record_call_number_prefix brc on brc.bib_record_id = bv.id
+ INNER JOIN sierra_view. bib_record_location brl on brl.bib_record_id = bv.id
+ 
+ WHERE
+  --bv.language_code != 'eng'
+  bv.cataloging_date_gmt is not null
+  AND bv.bcode3 !='n'
+  AND cf.control_num = '8'
+  AND (cf.p25= '6' OR cf.p23='6' OR cf.p24='6')
+
+</pre>
+
 =queries to summarize, count, etc.=
 ==most common field content==
 This query shows all unique field content values for a given MARC field, with a count of how many records each value appears in. 
@@ -1695,27 +1722,3 @@ It is limited to unsuppressed bib records.
  ORDER BY
    ct DESC
 
-==Find all graphic novels (coded 6) in Sierra==
-ELECT
-  'b' || bv.record_num || 'a' AS bnum,
-   bv.language_code,
-   brl.location_code,
-	 brc.call_number_prefix AS CallNoBase,
-   brp.best_title,
-	 brp.best_author,
-	 brp.publish_year
-  
-	
- FROM
-  sierra_view.bib_view bv
- INNER JOIN sierra_view.control_field cf ON bv. ID = cf.record_id
- INNER JOIN sierra_view.bib_record_property brp on brp.bib_record_id = bv.id
- INNER JOIN sierra_view.bib_record_call_number_prefix brc on brc.bib_record_id = bv.id
- INNER JOIN sierra_view. bib_record_location brl on brl.bib_record_id = bv.id
- 
- WHERE
-  --bv.language_code != 'eng'
-  bv.cataloging_date_gmt is not null
-  AND bv.bcode3 !='n'
-  AND cf.control_num = '8'
-  AND (cf.p25= '6' OR cf.p23='6' OR cf.p24='6')
