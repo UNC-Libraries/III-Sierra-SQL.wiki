@@ -1643,7 +1643,7 @@ SELECT
 </pre>
 
 
-==Pulls Middle Eastern Area Studies stats for MEAS reporting==
+==Middle Eastern Area Studies stats for MEAS reporting==
 To find the materials with physical formats. (Each year must update the J stats note to reflect the current FY.)
 <pre>
 
