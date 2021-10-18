@@ -1644,22 +1644,29 @@ SELECT
 
 
 ==Pulls Middle Eastern Area Studies stats for MEAS reporting==
+To find the materials with physical formats. (Each year must update the J stats note to reflect the current FY.)
 <pre>
+
  SELECT
-     'i' || i.record_num ||'a' AS iNum, 
-      i.itype_code_num AS Itype,
+	'i' || i.record_num ||'a' AS iNum, 
+   b. country_code as Ctry,
+   b.language_code as Lang,
+   i.itype_code_num AS Itype,
     (
       SELECT STRING_AGG(v.field_content, ' ; ')
       FROM sierra_view.varfield v
       WHERE v.record_id = i.id
       AND v.varfield_type_code = 'w'
     ) AS GiftNotes,
+ (
+      SELECT STRING_AGG(v.field_content, ' ; ')
+      FROM sierra_view.varfield v
+      WHERE v.record_id = i.id
+      AND v.varfield_type_code = 'j'
+    ) AS StatNotes,
   
-  'b' || b.record_num || 'a' AS bNum,
-   to_char(b.cataloging_date_gmt, 'YYYY-MM-DD') as "CatDate",
-   b.language_code as Lang,
-   b. country_code as Ctry,
-   b.title as Title 
+  TO_CHAR(i.record_creation_date_gmt, 'YYYY')As AddedDate,
+  b.title as Title 
 	
    
 FROM sierra_view.item_view i
@@ -1667,13 +1674,50 @@ INNER JOIN sierra_view.varfield v on v.record_id = i.id
 inner join sierra_view.bib_record_item_record_link bil on bil.item_record_id = i.id
 inner join sierra_view.bib_view b on b.id = bil.bib_record_id
 WHERE
-	(varfield_type_code='j' and v.field_content LIKE '%Cataloged FY 2020-21%')
+		b.cataloging_date_gmt is not null 
+		AND (varfield_type_code='j' and v.field_content LIKE '%Cataloged FY 2020-21%')
+		AND ((b.language_code IN ('ara', 'arm', 'ber', 'heb','kur','per', 'tur') OR 
+(b.country_code IN ('aa','ae', 'ai', 'ba', 'cq', 'ft', 'gz', 'iq', 'ir', 'is', 'jo', 'ku', 'le', 'ly', 'mk', 'mr', 'mu', 'qa', 'sj', 'so', 'su', 'sy', 'ti', 'ts', 'tu', 'ua', 'wj', 'ye'))))
 
-	AND 
-	(b.language_code IN ('ara','heb','tur','arm','kur')
-	 OR b.country_code IN ('ae', 'ai', 'ba', 'cq', 'ft', 'gz', 'iq', 'ir', 'is', 'jo', 'ku', 'le', 'ly', 'mk', 'mr', 'mu', 'qa', 'sj', 'so', 'su', 'sy', 'ti', 'ts', 'tu', 'ua', 'wj', 'ye'))
-ORDER by b.language_code, b.title ASC
+
+ORDER by b.country_code, b.language_code, i.itype_code_num, b.title ASC
 </pre>
+
+to find the e-resources. (Each year must update the Cat Date to reflect the current FY.)
+<pre>
+select 
+'i' || i.record_num ||'a' AS iNum, 
+'b'||b.record_num || 'a' as Bnum,
+b.country_code,
+b.language_code, 
+i.itype_code_num AS Itype,
+    (
+      SELECT STRING_AGG(v.field_content, ' ; ')
+      FROM sierra_view.varfield v
+      WHERE v.record_id = i.id
+      AND v.varfield_type_code = 'w'
+    ) AS GiftNotes,
+to_char(b.cataloging_date_gmt, 'YYYY') As CatDate,
+brp.material_code,
+brp.best_title
+
+FROM sierra_view.item_view i
+INNER JOIN sierra_view.varfield v on v.record_id = i.id
+inner join sierra_view.bib_record_item_record_link bil on bil.item_record_id = i.id
+inner join sierra_view.bib_view b on b.id = bil.bib_record_id
+inner join sierra_view.bib_record_property brp ON brp.bib_record_id = b.id
+join sierra_view.bib_view bv on bv.id = b.id
+
+where
+b.cataloging_date_gmt between '2020-07-01'::date AND '2021-06-30'::date
+AND brp.material_code not in ('-','a','b','c','d','e','f','o','p','t')
+AND 
+(b.language_code in ('ara', 'arm', 'ber', 'heb','kur','per', 'tur')
+OR b.country_code in('ae', 'ai', 'ba', 'cq', 'ft', 'gz', 'iq', 'ir', 'is', 'jo', 'ku', 'le', 'ly', 'mk', 'mr', 'mu', 'qa', 'sj', 'so', 'su', 'sy', 'ti', 'ts', 'tu', 'ua', 'wj', 'ye'))
+
+order by b.country_code, b.language_code, i.itype_code_num, b.title ASC
+</pre>
+
 
 ==Find all graphic novels (coded 6) in Sierra==
 User can turn on|off a language code if they wish
