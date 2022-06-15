@@ -1768,7 +1768,7 @@ where exists (
   select * from sierra_view.phrase_entry phe
   inner join sierra_view.bib_record b on b.id = phe.record_id and b.is_suppressed = 'f'
   where phe.index_tag||phe.index_entry = hsl_dupes.identifier_entry and phe.record_id != hsl_dupes.record_id)
-<pre>
+</pre>
 
 =queries to summarize, count, etc.=
 ==most common field content==
