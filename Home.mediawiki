@@ -1745,7 +1745,8 @@ SELECT
   AND (cf.p25= '6' OR cf.p23='6' OR cf.p24='6')
 
 </pre>
-==Check for UnL v HSL dupes. phe-index_tag = "o" checks against ocn, "i" against isxns==
+==Check for UnL v HSL dupes==
+Using phe-index_tag = "o" checks against ocn, "i" against isxns
 
 with id_dupe as (select phe.index_tag||phe.index_entry as identifier_entry, count(*) as rec_count
 from sierra_view.phrase_entry phe
