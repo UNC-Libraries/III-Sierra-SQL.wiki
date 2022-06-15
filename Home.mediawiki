@@ -1745,6 +1745,28 @@ SELECT
   AND (cf.p25= '6' OR cf.p23='6' OR cf.p24='6')
 
 </pre>
+==Check for UnL v HSL dupes. phe-index_tag = "o" checks against ocn, "i" against isxns==
+
+with id_dupe as (select phe.index_tag||phe.index_entry as identifier_entry, count(*) as rec_count
+from sierra_view.phrase_entry phe
+where phe.index_tag = 'o' -- phe.index_tag = 'i' for isxns
+group by 1
+order by 2 DESC),
+
+hsl_dupes as (select 'b'||rm.record_num||'a' as hsl_bnum, phe.index_entry as identifier, id_dupe.identifier_entry, id_dupe.rec_count, phe.record_id as record_id
+from id_dupe
+inner join sierra_view.phrase_entry phe on phe.index_tag||phe.index_entry = id_dupe.identifier_entry
+inner join sierra_view.record_metadata rm on rm.id = phe.record_id
+inner join sierra_view.bib_record b on b.id = rm.id and b.is_suppressed = 'f'
+inner join sierra_view.bib_record_location brl on brl.bib_record_id = rm.id and brl.location_code ~ '^n'
+where id_dupe.rec_count > 1)
+
+select * from hsl_dupes
+where exists (
+  select * from sierra_view.phrase_entry phe
+  inner join sierra_view.bib_record b on b.id = phe.record_id and b.is_suppressed = 'f'
+  where phe.index_tag||phe.index_entry = hsl_dupes.identifier_entry and phe.record_id != hsl_dupes.record_id)
+
 
 =queries to summarize, count, etc.=
 ==most common field content==
