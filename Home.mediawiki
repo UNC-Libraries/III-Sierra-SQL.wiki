@@ -1748,6 +1748,7 @@ SELECT
 ==Check for UnL v HSL dupes==
 Using phe-index_tag = "o" checks against ocn, "i" against isxns
 
+<pre>
 with id_dupe as (select phe.index_tag||phe.index_entry as identifier_entry, count(*) as rec_count
 from sierra_view.phrase_entry phe
 where phe.index_tag = 'o' -- phe.index_tag = 'i' for isxns
@@ -1767,7 +1768,7 @@ where exists (
   select * from sierra_view.phrase_entry phe
   inner join sierra_view.bib_record b on b.id = phe.record_id and b.is_suppressed = 'f'
   where phe.index_tag||phe.index_entry = hsl_dupes.identifier_entry and phe.record_id != hsl_dupes.record_id)
-
+<pre>
 
 =queries to summarize, count, etc.=
 ==most common field content==
