@@ -1770,6 +1770,22 @@ where exists (
   where phe.index_tag||phe.index_entry = hsl_dupes.identifier_entry and phe.record_id != hsl_dupes.record_id)
 </pre>
 
+
+==Find GPO tmp records==
+<pre>
+select rm.record_type_code||rm.record_num||'a', phe.index_entry, * from sierra_view.phrase_entry phe
+inner join sierra_view.record_metadata rm on rm.id = phe.record_id
+inner join sierra_view.bib_record b on b.id = rm.id and b.cataloging_date_gmt is null
+where phe.index_tag||phe.index_entry ~ '^otmp'
+and exists (
+	select * from sierra_view.phrase_entry phesub
+	inner join sierra_view.bib_record_location brl on brl.bib_record_id = phesub.record_id and brl.location_code ~ '^dc'
+  inner join sierra_view.bib_record bsub on bsub.id = phesub.record_id and bsub.cataloging_date_gmt is not null
+  inner join sierra_view.varfield v on v.record_id = bsub.id and v.marc_tag = '001' and v.field_content ~ '^[0-9]'
+	where phesub.record_id != phe.record_id and phesub.index_tag||phesub.index_entry = 'o'||phe.index_entry
+)
+</pre>
+
 =queries to summarize, count, etc.=
 ==most common field content==
 This query shows all unique field content values for a given MARC field, with a count of how many records each value appears in. 
