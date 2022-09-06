@@ -1619,7 +1619,7 @@ WHERE
 </pre>
 
 ==Cataloged and available East Asian titles==
-This verifies a cat date and that the title is not suppressed. Searches pulls by language and place of publication.
+This verifies a cat date and that the title is not suppressed. Search pulls by language and place of publication.
 <pre>
  SELECT distinct
 	'b' || b.record_num ||'a' AS bNum,
