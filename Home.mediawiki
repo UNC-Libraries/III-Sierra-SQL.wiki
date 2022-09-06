@@ -1619,27 +1619,30 @@ WHERE
 </pre>
 
 ==Cataloged and available East Asian titles==
-This verifies a cat date and that the title is not suppressed. 
+This verifies a cat date and that the title is not suppressed. Searches pulls by language and place of publication.
 <pre>
-SELECT
-  'b' || bv.record_num || 'a' AS bnum,
-  to_char(
-    b.cataloging_date_gmt,
-   'MM/DD/YYYY'
-  ) AS CatDate,
-  b.language_code,
-  brp.best_title,
-  brp.material_code,
-  brp.publish_year
+ SELECT distinct
+	'b' || b.record_num ||'a' AS bNum,
+   brp.material_code, 
+   b. country_code as Ctry,
+   b.language_code as Lang,
+	to_char(b.cataloging_date_gmt, 'YYYY-MM-DD'),
+   b.title as Title 
+	
+FROM sierra_view.item_view i
+INNER JOIN sierra_view.varfield v on v.record_id = i.id
+inner join sierra_view.bib_record_item_record_link bil on bil.item_record_id = i.id
+inner join sierra_view.bib_view b on b.id = bil.bib_record_id
+inner join sierra_view.bib_record_property brp ON brp.bib_record_id = b.id
 
- FROM
-  sierra_view.bib_record b
-  join sierra_view.bib_record_property brp on brp.bib_record_id = b.id
-  join sierra_view.bib_view bv on bv.id = b.id
- WHERE
-  b.language_code IN ('kor','chi','jpn')
-  AND b.bcode3 != 'n' 
-  AND b.cataloging_date_gmt IS NOT NULL
+WHERE
+b.cataloging_date_gmt is not null 
+AND ((b.language_code IN ('chi', 'kor', 'jap') OR 
+(b.country_code IN ('cc', 'hk', 'ja', 'ko')))) -- can add in more languages as desired
+AND b.bcode3 !~'n' --to weed out surpressed titles
+
+ORDER by b.country_code, b.language_code, b.title ASC
+
 </pre>
 
 
