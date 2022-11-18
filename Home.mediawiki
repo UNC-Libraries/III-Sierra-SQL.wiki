@@ -81,6 +81,7 @@ See [[Home#Bib_500s_and_588s_for_ebooks_without_Law_HSL_or_Wilson_locations_and_
 
 ==strip extraneous characters in the 020 (isbn, issn) field==
 This includes the leading |a, |q subfield and anything in a ()
+
 distinct regexp_replace(vi.field_content, '^.*?\|a|\|q.*|\(.*', '', 'g') as ISBN,
 
 =specific queries=
