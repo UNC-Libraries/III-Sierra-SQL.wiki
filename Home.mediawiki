@@ -1475,7 +1475,6 @@ ORDER BY
 </pre>
 
 
-<!--
 ==NCC inventory==
 Pulls information from active NCC items (i.e. the script eliminates Withdrawn, Lost and In Process items). 
 Provides assorted info on the Items and the Title associated with it per the request of Eileen Dewitya.
@@ -1539,7 +1538,7 @@ SELECT
 ORDER BY
    ItemNumber ASC
 </pre>
--->
+
 ==identify possible "nuisance" urls==
 
 <pre>
