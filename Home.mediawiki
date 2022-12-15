@@ -1540,10 +1540,10 @@ ORDER BY
    ItemNumber ASC
 </pre>
 
-==identify possible "nuisance" urls==
+==identify possible nuisance urls==
 
 <pre>
-/*Pull bib records with 856 "nuisance" links. Run quarterly. Just update the dates in the script with each run.
+/*Pull bib records with possible 856 nuisance links. Run quarterly. Just update the dates in the script with each run.
 You may also have to update the parameters as well. These are based on the Deletes documented in the wiki at
 https://internal.lib.unc.edu/wikis/staff/index.php/F.3.1_Extended_guidelines_and_examples_for_856_indicators
 */
@@ -1564,8 +1564,8 @@ https://internal.lib.unc.edu/wikis/staff/index.php/F.3.1_Extended_guidelines_and
 
 </pre>
 
-==find bad GPO Permanent URLs (PURLs)==
-The GPO has restructured a number of their PURL's. However, they have not necessarily been updated in OCLC. This check is run monthly to identify any out of date PURLs that may have come in with retrocon/new cataloging.
+==find bad GPO Permanent URLs==
+The GPO has restructured a number of their PURLs. However, they have not necessarily been updated in OCLC. This check is run monthly to identify any out of date PURLs that may have come in with retrocon/new cataloging.
 
 <pre>
 SELECT 'b' || rm.record_num || 'a' AS bnum,
