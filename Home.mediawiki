@@ -254,9 +254,12 @@ Refer to [https://intranet.lib.unc.edu/wikis/staff/index.php/DATA_Check/clean_up
  INNER JOIN sierra_view.record_metadata rm ON rm. ID = v.record_id
  WHERE
    v.field_content ~ 'ǂ'
+;
 
-==bibs unsuppressed and __has__ cat date, with __no__ unsuppressed items, holdings, or order records==
-This query has to exclude e-resource bibs, which by design have all their attached records suppressed. It does this by excluding records with any bib locations starting with e. It is Kristina's understanding that any noheb-type item/holdings/order location should scope within III to include a bib location starting with e. 
+==bibs unsuppressed and has cat date, with no unsuppressed items, holdings, or order records==
+
+This query has to exclude e-resource bibs, which by design have all their attached records suppressed. It does this by excluding records with any bib locations starting with e. It is Kristina's understanding that any noheb-type item/holdings/order location should scope within III to include a bib location starting with e.
+ 
  SELECT 'b' || b.record_num || 'a' AS bib_rec_key,
         locs.locations,
        To_char(b.record_creation_date_gmt, 'YYYY-MM-DD') AS "created date",
