@@ -254,6 +254,7 @@ Refer to [https://intranet.lib.unc.edu/wikis/staff/index.php/DATA_Check/clean_up
  INNER JOIN sierra_view.record_metadata rm ON rm. ID = v.record_id
  WHERE
    v.field_content ~ 'ǂ'
+
 ==bibs unsuppressed and __has__ cat date, with __no__ unsuppressed items, holdings, or order records==
 This query has to exclude e-resource bibs, which by design have all their attached records suppressed. It does this by excluding records with any bib locations starting with e. It is Kristina's understanding that any noheb-type item/holdings/order location should scope within III to include a bib location starting with e. 
  SELECT 'b' || b.record_num || 'a' AS bib_rec_key,
@@ -292,39 +293,12 @@ This query has to exclude e-resource bibs, which by design have all their attach
                        WHERE  b.id = bl.bib_record_id
                               AND bl.location_code LIKE 'e%');
 
-==bibs unsuppressed and __no__ cat date, with __no__ unsuppressed items, holdings, or order records==
- SELECT 'b' || b.record_num || 'a' as bib_rec_key,
-        locs.locations,
-       to_char(b.record_creation_date_gmt, 'YYYY-MM-DD') as "created date"
- FROM sierra_view.bib_view b
-        inner join (select bib_record_id, STRING_AGG(Trim(trailing FROM location_code), ', ' order by id) AS locations
-                FROM   sierra_view.bib_record_location
-                where location_code != 'multi'
-                   GROUP  BY bib_record_id) locs
-               ON b.id = locs.bib_record_id
- WHERE b.bcode3 NOT IN ('d', 'n', 'c')
- AND cataloging_date_gmt is NULL
- AND NOT EXISTS (SELECT *
-                FROM sierra_view.bib_record_item_record_link lri
-                INNER JOIN sierra_view.item_record i
-                ON lri.item_record_id = i.id
-                WHERE b.id = lri.bib_record_id
-                  AND i.icode2 <> 'n')
- AND NOT EXISTS (SELECT *
-                FROM sierra_view.bib_record_holding_record_link lrh
-                INNER JOIN sierra_view.holding_record h
-                ON lrh.holding_record_id = h.id
-                WHERE b.id = lrh.bib_record_id
-                  AND h.is_suppressed <> 't')
- AND NOT EXISTS (SELECT *
-                FROM sierra_view.bib_record_order_record_link lro
-                INNER JOIN sierra_view.order_record o
-                ON lro.order_record_id = o.id
-                WHERE b.id = lro.bib_record_id
-                  AND o.is_suppressed <> 't')
-                  ;
 
-==items linked to more than one bib record, where icode2 is not set as linked or bound with – includes suppressed items (icode2 = n) that lack internal note about linked records <code>(wanda)</code>==
+ ==items linked to more than one bib record, where icode2 is not set as linked or bound with==
+
+This includes suppressed items (icode2 = n) that lack internal note about linked records <code>(wanda)</code>
+
+
  select 'i' || rm.record_num || 'a' as item_rec_num
       , linkct.lbibs as linked_bib_count
       , (select string_agg('b' || rm2.record_num || 'a', ', ' ORDER BY rm2.record_num ASC)
