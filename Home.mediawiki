@@ -1795,7 +1795,7 @@ and exists (
 	where phesub.record_id != phe.record_id and phesub.index_tag||phesub.index_entry = 'o'||phe.index_entry
 )
 </pre>
-==identify boundwith and analytics and count the bibs they are attached to
+==identify boundwith and analytics and count the bibs they are attached to==
 
 <pre>
 SELECT
