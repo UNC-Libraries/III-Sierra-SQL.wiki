@@ -455,9 +455,13 @@ Query now depends on whether field is a control field or variable field.
          AND b.bcode3 NOT IN ('n', 'c', 'd')
          AND b.id = br.bib_record_id
          AND b.id = L.bib_record_id
-         AND i.id = L.item_record_id;
+         AND i.id = L.item_record_id
+;
 
-==items last checked in within the last 18 hours, __not__ in reserve locations (remove "not" to get only those in reserve locations)==
+==items last checked in within the last 18 hours, not in reserve locations==
+
+remove "not" to get only those in reserve locations
+
  SELECT 'i' || i.record_num AS inum,
          i.item_status_code,
          TO_CHAR(i.last_checkin_gmt, 'MM/DD/YYYY HH24:MI')   AS chkin,
