@@ -1795,6 +1795,33 @@ and exists (
 	where phesub.record_id != phe.record_id and phesub.index_tag||phesub.index_entry = 'o'||phe.index_entry
 )
 </pre>
+==identify boundwith and analytics and count the bibs they are attached to
+
+<pre>
+SELECT
+   distinct('i' || i.record_num ||'a') AS iNum, 
+   i.location_code AS iLoc,
+   i.itype_code_num AS Itype,
+   i.icode2,
+   i.item_status_code,
+   (
+    SELECT 
+        count(distinct (b.record_num))
+        FROM sierra_view.bib_record_item_record_link br
+        INNER JOIN sierra_view.bib_view b on b.id = br.bib_record_id
+        WHERE br.item_record_id = i.id
+    ) AS num
+FROM sierra_view.item_view i
+INNER JOIN sierra_view.varfield v on v.record_id = i.id
+inner join sierra_view.bib_record_item_record_link bil on bil.item_record_id = i.id
+inner join sierra_view.bib_view b on b.id = bil.bib_record_id
+WHERE
+     b.cataloging_date_gmt is not null
+     AND b.bcode3 NOT IN ('n','d','x')	 
+     AND i.item_status_code NOT IN ('b','w', 'd', 'p')
+     AND i.icode2 in ('b','l') 
+order by i.location_code
+</pre>
 
 =queries to summarize, count, etc.=
 ==most common field content==
