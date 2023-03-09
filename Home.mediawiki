@@ -1788,6 +1788,18 @@ WHERE
      AND i.icode2 in ('b','l') 
 order by i.location_code
 </pre>
+==Use the 944 field to count how often bibs in a particular collection have been sent to the Marcive vendor==
+This example looks at springer records. Update the 944 value as needed for various collections. 
+
+Select 
+    count(distinct(v915.field_content)),
+    'b'||rm.record_num ||'a' as bnum
+ from sierra_view.varfield v
+ inner join sierra_view.record_metadata rm on rm.id = v.record_id
+ inner join sierra_view.varfield v915 on v915.record_id = rm.id and v915.marc_tag = '915' and v915.field_content like '%MARCIVE%'
+ where v.marc_tag = '944'
+   and (v.field_content ilike '%sprold%' OR v.field_content ilike '%spnew%' or v.field_content ilike '%springer%')
+group by rm.record_num;
 
 =queries to summarize, count, etc.=
 ==most common field content==
