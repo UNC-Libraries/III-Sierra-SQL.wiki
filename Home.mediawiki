@@ -1788,9 +1788,10 @@ WHERE
      AND i.icode2 in ('b','l') 
 order by i.location_code
 </pre>
+
 ==Use the 944 field to count how often bibs in a particular collection have been sent to the Marcive vendor==
 This example looks at springer records. Update the 944 value as needed for various collections. 
-
+<pre>
 Select 
     count(distinct(v915.field_content)),
     'b'||rm.record_num ||'a' as bnum
@@ -1800,7 +1801,7 @@ Select
  where v.marc_tag = '944'
    and (v.field_content ilike '%sprold%' OR v.field_content ilike '%spnew%' or v.field_content ilike '%springer%')
 group by rm.record_num;
-
+</pre>
 =queries to summarize, count, etc.=
 ==most common field content==
 This query shows all unique field content values for a given MARC field, with a count of how many records each value appears in. 
