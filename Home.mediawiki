@@ -1397,7 +1397,7 @@ ORDER BY
 	GiftNotes, iv.location_code ASC
 </pre>
 
-==Find bib records where Sierra converts Cyrillic letter to '{'in the 880 fields==
+==Bib records where Sierra converted Cyrillic letter to '{'in the 880 fields ==
 <pre>
 Select 'b' || rm.record_num || 'a' as bnum,
 marc_tag,
