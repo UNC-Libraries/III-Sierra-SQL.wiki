@@ -1397,6 +1397,22 @@ ORDER BY
 	GiftNotes, iv.location_code ASC
 </pre>
 
+==Find bib records where Sierra converts Cyrillic letter to '{'in the 880 fields==
+<pre>
+Select 'b' || rm.record_num || 'a' as bnum,
+marc_tag,
+v.field_content,
+to_char(rm.creation_date_gmt, 'YYYY-MM-DD') As "Bib Created Date"
+ from sierra_view.bib_record b 
+ inner join sierra_view.varfield v on v.record_id = b."id"
+ inner join sierra_view.record_metadata rm on rm.id = b.id
+And v.marc_tag in ('880')
+AND b.language_code IN ('rus','ukr')
+AND v.field_content ~ '\{'
+--AND v.field_content !~ '?'
+AND v.field_content !~'\}'
+</pre>
+
 ==unsuppressed bib records with only 1 unsuppressed item, where that item is in a specified location==
 
 <pre>
