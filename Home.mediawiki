@@ -1397,7 +1397,7 @@ ORDER BY
 	GiftNotes, iv.location_code ASC
 </pre>
 
-==Bib records where Sierra converted Cyrillic letter to '{'in the 880 fields ==
+==Bib records where Sierra converted Cyrillic letter to '{' in the 880 fields ==
 <pre>
 Select 'b' || rm.record_num || 'a' as bnum,
 marc_tag,
@@ -1409,7 +1409,6 @@ to_char(rm.creation_date_gmt, 'YYYY-MM-DD') As "Bib Created Date"
 And v.marc_tag in ('880')
 AND b.language_code IN ('rus','ukr')
 AND v.field_content ~ '\{'
---AND v.field_content !~ '?'
 AND v.field_content !~'\}'
 </pre>
 
@@ -1546,7 +1545,7 @@ https://internal.lib.unc.edu/wikis/staff/index.php/F.3.1_Extended_guidelines_and
 
 </pre>
 
-==find bad GPO Permanent URLs==
+==Bad GPO Permanent URLs==
 The GPO has restructured a number of their PURLs. However, they have not necessarily been updated in OCLC. This check is run monthly to identify any out of date PURLs that may have come in with retrocon/new cataloging.
 
 <pre>
@@ -1567,7 +1566,7 @@ SELECT 'b' || rm.record_num || 'a' AS bnum,
         (v.marc_tag = '856' AND v.field_content ilike '%frwebgate\.access\.gpo\.gov%')
 </pre>
 
-==Capture catstats data based on an item J note==
+==Catstats data based on an item J note==
 Designed to pull new cataloging based on the J stats note. Eliminates any items which have the status of b (backlogged) w(withdrawn) d (declared lost) and p in process. If an item is linked to more than one bib, it returns multiple entries for that item. This is deduped in later processing.
 NOTE: EACH YEAR THE CAT STAT NOTE NEEDS TO BE UPDATED IN THE QUERY
 <pre>
@@ -1711,7 +1710,7 @@ order by b.country_code, b.language_code, i.itype_code_num, b.title ASC
 </pre>
 
 
-==Find all graphic novels (coded 6) in Sierra==
+==Graphic novels (coded 6) in Sierra==
 User can turn on|off a language code if they wish
 <pre>
 SELECT
