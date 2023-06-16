@@ -85,7 +85,7 @@ This includes certain subfields and anything in parentheses
 distinct regexp_replace(vi.field_content, '^.*?\|a|\|q.*|\(.*', '', 'g') as ISBN
 </pre>
 
---query by location and call no. --
+==query by location and call no.==
 Update the location code as desired and the preferred call no. criteria. In this case the MDC and anything with DVD in its call no.
 <pre>
 select 'i'||i.record_num||'a',
