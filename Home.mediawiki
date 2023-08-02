@@ -909,6 +909,26 @@ Adjust date as needed:
  WHERE b.cataloging_date_gmt > '2017-01-26'::date
        and r.id = b.id
 
+==get Elvl code for E-Resources within a particular collection ==
+In this example it is the wcm collection. Update the collection name as needed. You can also restrict by bcode3. Uncomment the bcode3 condition and update as needed.
+ 
+<pre>
+select DISTINCT 'b' || rm.record_num || 'a' AS bnum,
+        b.bcode3,
+        ldr.encoding_level_code as elvl,
+        v.field_content
+ from sierra_view.varfield v
+   inner join sierra_view.bib_record b ON b.id = v.record_id
+   inner join sierra_view.record_metadata rm on rm.id = b.id
+   inner join sierra_view.bib_record_property brp ON brp.bib_record_id = b.id
+   inner join sierra_view.leader_field ldr on ldr.record_id = b.id
+   INNER JOIN sierra_view.control_field cf ON b.ID = cf.record_id
+     and brp.material_code = 'z'
+ where v.marc_tag = '773'
+    and field_content like'|tOCLC WorldShare Collection Manager managed collection.%'
+    --and b.bcode3 in ('x','d','n','c','@','t')
+</pre>
+
 ==holdings record 866 fields (iii field tag = h) where the holdings record has more than 2 such 866 fields==
  SELECT
    *
