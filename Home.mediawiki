@@ -921,7 +921,6 @@ select DISTINCT 'b' || rm.record_num || 'a' AS bnum,
    inner join sierra_view.record_metadata rm on rm.id = b.id
    inner join sierra_view.bib_record_property brp ON brp.bib_record_id = b.id
    inner join sierra_view.leader_field ldr on ldr.record_id = b.id
-   inner join sierra_view.control_field cf ON b.ID = cf.record_id
  where 
     v.marc_tag = '773'and v.field_content like'|tOCLC WorldShare Collection Manager managed collection.%'
     and brp.material_code = 'z'
