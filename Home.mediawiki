@@ -1429,13 +1429,13 @@ ORDER BY
 	GiftNotes, iv.location_code ASC
 </pre>
 
-==Cat Stats Annual pull for Analytics and Boundwiths==
+==Cat Stats annual pull for analytics and boundwiths==
 This generates a row for each bib that an item is attached to. You must update the Cat Stats year note for each fiscal year.
 <pre>
 SELECT
    'i' || i.record_num ||'a' AS iNum, 
    i.location_code AS iLoc,
-   i.icode2 as LinkedOrNot, -- to find analytics/serial that link to multiple bibs. They may need some extra work
+   i.icode2 as LinkedOrNot, 
    i.itype_code_num AS Itype,
    i.item_status_code,
    (
