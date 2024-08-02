@@ -1429,6 +1429,52 @@ ORDER BY
 	GiftNotes, iv.location_code ASC
 </pre>
 
+==Cat Stats Annual pull for Analytics and Boundwiths==
+This generates a row for each bib that an item is attached to. You must update the Cat Stats year note for each fiscal year.
+<pre>
+SELECT
+   'i' || i.record_num ||'a' AS iNum, 
+   i.location_code AS iLoc,
+   i.icode2 as LinkedOrNot, -- to find analytics/serial that link to multiple bibs. They may need some extra work
+   i.itype_code_num AS Itype,
+   i.item_status_code,
+   (
+      SELECT STRING_AGG(v.field_content, ' ; ')
+      FROM sierra_view.varfield v
+      WHERE v.record_id = i.id
+      AND v.varfield_type_code = 'x'
+    ) AS XNotes,
+   (  
+      SELECT STRING_AGG(v.field_content, ' ; ')
+      FROM sierra_view.varfield v
+      WHERE v.record_id = i.id
+      AND v.varfield_type_code = 'j'
+    ) AS StatsNotes,
+  'b' || b.record_num || 'a' AS bNum,
+   to_char(b.cataloging_date_gmt, 'YYYY-MM-DD') as "cat_date",
+   (
+     SELECT STRING_AGG(Trim(trailing FROM brl.location_code), ', ')
+     FROM sierra_view.bib_record_item_record_link br
+		INNER JOIN sierra_view.bib_record_location brl on brl.bib_record_id =  br.bib_record_id
+		WHERE br.item_record_id=i.id
+		AND brl.location_code != 'multi'
+   ) AS BibLoc
+   
+FROM sierra_view.item_view i
+INNER JOIN sierra_view.varfield v on v.record_id = i.id
+inner join sierra_view.bib_record_item_record_link bil on bil.item_record_id = i.id
+inner join sierra_view.bib_view b on b.id = bil.bib_record_id
+WHERE
+     (varfield_type_code='j' and v.field_content ILIKE '%Cataloged FY 2024-25%')
+     AND i.item_status_code NOT IN ('b','p') -- leave in withdrawn found, they will be taken out in the withdrawn reprot
+     AND i.location_code NOT LIKE 'dqda' --weeds out global browse
+     AND i.location_code NOT LIKE 'yh%' --weeds out latin american film library
+     AND i.location_code NOT LIKE 'err%' --weeds out electronic that will be pulled under eresources
+     AND i.icode2 in ('b','l') -- restricts to the boundwith analytics only
+    
+ORDER BY b.record_num
+</pre>
+
 ==Bib records where Sierra converted Cyrillic letter to '{' in the 880 fields ==
 <pre>
 Select 'b' || rm.record_num || 'a' as bnum,
