@@ -1280,7 +1280,7 @@ This creates a list of resources and their license(s) if any. A separate record/
 
 
 ==Open Orders. (Orders with status 'o' or 'q')==
-Courtesy of Nicole Allen and Jeremy Goldstein on the Discord Server
+Courtesy of Nicole Allen and Jeremy Goldstein on the Sierra Discord Server
 <pre>
 SELECT
 id2reckey(o.record_id)||'a' as OrderNum,
