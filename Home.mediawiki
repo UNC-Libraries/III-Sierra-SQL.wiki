@@ -1278,6 +1278,48 @@ This creates a list of resources and their license(s) if any. A separate record/
  LEFT JOIN sierra_view.record_metadata rml ON rml.id = rll.license_record_id
  ORDER BY rm.record_num
 
+
+==Open Orders. (Orders with status 'o' or 'q')
+Courtesy of Nicole Allen and Jeremy Goldstein on the Discord Server
+<pre>
+SELECT
+id2reckey(o.record_id)||'a' as OrderNum,
+b.best_title AS title,
+o.order_date_gmt::DATE AS order_date,
+o.order_status_code AS status,
+o.vendor_record_code AS vendor,
+cmf.copies,
+STRING_AGG (DISTINCT f.fund_code,', ') AS fund,
+COALESCE(vv.field_content) as published,
+COALESCE(string_agg(vz.field_content,',')) AS staffnote
+
+FROM
+sierra_view.order_record o 
+JOIN sierra_view.bib_record_order_record_link l ON o.id = l.order_record_id
+JOIN sierra_view.bib_record_property b ON l.bib_record_id = b.bib_record_id
+JOIN sierra_view.order_record_cmf cmf ON o.id = cmf.order_record_id 
+JOIN sierra_view.accounting_unit a ON o.accounting_unit_code_num = a.code_num
+JOIN sierra_view.fund_master fm ON fm.code_num = cmf.fund_code::INT AND fm.accounting_unit_id = a.id
+JOIN sierra_view.fund f ON fm.code = f.fund_code AND f.fund_type = 'fbal'
+JOIN sierra_view.fund_property fp ON fm.id = fp.fund_master_id AND fp.fund_type_id = '1'
+left JOIN sierra_view.varfield vv ON vv.record_id = o.record_id AND vv.varfield_type_code = 'n' 
+left JOIN sierra_view.varfield vz ON vz.record_id = o.record_id AND vz.varfield_type_code = 'z' 
+
+WHERE 
+order_status_code IN ('o','q')
+
+GROUP BY 
+o.record_id,
+b.best_title,
+o.order_date_gmt::DATE,
+o.order_status_code,
+o.vendor_record_code,
+cmf.copies,
+COALESCE(vv.field_content)
+
+ORDER BY 8 ;
+</pre>
+
 ==holdings/item location mismatches, problem ac-az_call_no/location records==
 Three queries collected here for now. It's not clear if these need to be scoped differently or what fields need to be output.
 
