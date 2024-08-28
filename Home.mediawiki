@@ -1279,7 +1279,7 @@ This creates a list of resources and their license(s) if any. A separate record/
  ORDER BY rm.record_num
 
 
-==Open Orders. (Orders with status 'o' or 'q')
+==Open Orders. (Orders with status 'o' or 'q')==
 Courtesy of Nicole Allen and Jeremy Goldstein on the Discord Server
 <pre>
 SELECT
