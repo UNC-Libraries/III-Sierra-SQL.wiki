@@ -181,6 +181,23 @@ Refer to [https://intranet.lib.unc.edu/wikis/staff/index.php/DATA_Check/clean_up
     AND bp.bib_record_id = b.record_id;
 *~* supplies the case-insensitive parameter
 
+==bib 001s with wrong field code type==
+Can be adapted to check other field types.
+
+<pre>
+SELECT
+   'b'||v.record_num||'a'
+FROM
+   sierra_view.varfield_view v
+WHERE
+   v.record_type_code = 'b'
+   AND v.varfield_type_code = 'y'
+   AND v.marc_tag = '001'
+ORDER BY
+   v.record_num
+
+</pre>
+
 ==bib 856 40s not on e-records==
  select 'b' || b.record_num || 'a' as bnum,
       bp.bib_level_code,
