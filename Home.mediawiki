@@ -294,7 +294,19 @@ This query has to exclude e-resource bibs, which by design have all their attach
  SELECT 'b' || b.record_num || 'a' AS bib_rec_key,
         locs.locations,
        To_char(b.record_creation_date_gmt, 'YYYY-MM-DD') AS "created date",
-       bp.material_code
+       to_char(b.cataloging_date_gmt, 'YYYY-MM-DD') as "cat date",
+       b.bcode3,
+       bp.material_code,
+      (select string_agg(v.field_content, ' ; ')
+         from sierra_view.varfield v where v.record_id = b.id
+         AND v.marc_tag = '001')as OCLCNo,
+      (select string_agg(v1.field_content, ' ; ')
+        from sierra_view.varfield v1 where v1.record_id = b.id
+        AND v1.marc_tag = '856')as URL,
+      (select string_agg(v2.field_content, ' ; ')
+        from sierra_view.varfield v2 where v2.record_id = b.id
+        AND v2.marc_tag = '919')as ReviewNotes
+
  FROM   sierra_view.bib_view b
         inner join (SELECT bib_record_id, STRING_AGG(Trim(trailing FROM location_code), ', ' order by id) AS locations
                     FROM   sierra_view.bib_record_location
