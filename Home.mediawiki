@@ -1348,7 +1348,7 @@ COALESCE(vv.field_content)
 ORDER BY 8 ;
 </pre>
 
-==holdings/item location mismatches, problem ac-az_call_no/location records==
+==holdings/item location mismatches, problem ac-az_call_no/location records, bib records that have multiple holdings records with the same location==
 Three queries collected here for now. It's not clear if these need to be scoped differently or what fields need to be output.
 
 ===holdings/item location mismatches===
@@ -1413,14 +1413,10 @@ SELECT
     hrl.location_code as HoldingsLoc,  
     ARRAY_AGG('c'||hv.record_num||'a') AS holding_record_numbers  
 FROM bib_view bv
-JOIN bib_record_holding_record_link brhr 
-    ON bv.id = brhr.bib_record_id
-JOIN holding_record hr 
-    ON brhr.holding_record_id = hr.id
-JOIN holding_view hv 
-    ON hr.id = hv.id
-JOIN holding_record_location hrl 
-    ON hr.id = hrl.holding_record_id
+JOIN bib_record_holding_record_link brhr ON bv.id = brhr.bib_record_id
+JOIN holding_record hr ON brhr.holding_record_id = hr.id
+JOIN holding_view hv ON hr.id = hv.id
+JOIN holding_record_location hrl ON hr.id = hrl.holding_record_id
 GROUP BY bv.record_num, bv.cataloging_date_gmt, bv.bcode3, hrl.location_code
 HAVING COUNT(hr.id) >= 2; 
 
