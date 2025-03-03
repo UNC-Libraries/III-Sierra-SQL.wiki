@@ -1405,7 +1405,7 @@ Three queries collected here for now. It's not clear if these need to be scoped 
 
 ===identify bibs which have holdings records for the same location.=== 
 Written using ChatGPT on 2/28/2025
-
+<pre>
 SELECT 
     'b' || bv.record_num || 'a' AS bnum, 
     to_char(bv.cataloging_date_gmt, 'YYYY') as CatDate,
@@ -1419,6 +1419,7 @@ JOIN holding_view hv ON hr.id = hv.id
 JOIN holding_record_location hrl ON hr.id = hrl.holding_record_id
 GROUP BY bv.record_num, bv.cataloging_date_gmt, bv.bcode3, hrl.location_code
 HAVING COUNT(hr.id) >= 2; 
+</pre>
 
 ==ethiopic script outside of 880 (records break endeca forge)==
  select 'b' || rm.record_num || 'a', *
