@@ -1412,13 +1412,26 @@ SELECT
     bv.bcode3,
     hrl.location_code as HoldingsLoc,  
     ARRAY_AGG('c'||hv.record_num||'a') AS holding_record_numbers  
-FROM bib_view bv
-JOIN bib_record_holding_record_link brhr ON bv.id = brhr.bib_record_id
-JOIN holding_record hr ON brhr.holding_record_id = hr.id
-JOIN holding_view hv ON hr.id = hv.id
-JOIN holding_record_location hrl ON hr.id = hrl.holding_record_id
+FROM sierra_view.bib_view bv
+JOIN sierra_view.bib_record_holding_record_link brhr ON bv.id = brhr.bib_record_id
+JOIN sierra_view.holding_record hr ON brhr.holding_record_id = hr.id
+JOIN sierra_view.holding_view hv ON hr.id = hv.id
+JOIN sierra_view.holding_record_location hrl ON hr.id = hrl.holding_record_id
 GROUP BY bv.record_num, bv.cataloging_date_gmt, bv.bcode3, hrl.location_code
 HAVING COUNT(hr.id) >= 2; 
+</pre>
+
+===holdings records not attached to any item records===
+<pre>
+SELECT 'c'||hv.record_num || 'a' as cnum,			
+        hrl.location_code AS location_code,			
+        to_char(hv.record_creation_date_gmt,'MM/DD/YYYY') AS HoldingCreateDate			
+FROM sierra_view.holding_record hr			
+JOIN sierra_view. holding_view hv ON hr.id = hv.id  			
+LEFT JOIN sierra_view.holding_record_location hrl ON hr.id = hrl.holding_record_id 
+LEFT JOIN sierra_view.holding_record_item_record_link hrir ON hr.id = hrir.holding_record_id
+WHERE hrir.holding_record_id IS NULL AND hrl.location_code NOT IN ('dcya','dcyab','dcyb','ebna','ebnb','er', 'erra','erri','erri@','erz','ggha', 'ggz','kwer','kwer2','nohe','noheb')	--eliminates the various eresource locations. 		
+ORDER BY hrl.location_code ASC
 </pre>
 
 ==ethiopic script outside of 880 (records break endeca forge)==
