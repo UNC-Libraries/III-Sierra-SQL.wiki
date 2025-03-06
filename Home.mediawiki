@@ -1348,8 +1348,8 @@ COALESCE(vv.field_content)
 ORDER BY 8 ;
 </pre>
 
-==holdings/item location mismatches, problem ac-az_call_no/location records, bib records that have multiple holdings records with the same location==
-Three queries collected here for now. It's not clear if these need to be scoped differently or what fields need to be output.
+==holdings/item location mismatches, problem ac-az_call_no/location records, bib records with multiple holdings records with the same location, holdings with no items attached.==
+Several queries collected here for now. It's not clear if these need to be scoped differently or what fields need to be output.
 
 ===holdings/item location mismatches===
  select distinct 'c' || rm.record_num || 'a' as cnum, hl.location_code,-- i.location_code,
@@ -1403,7 +1403,7 @@ Three queries collected here for now. It's not clear if these need to be scoped 
  where i.location_code in ('ddca', 'ddcb', 'ddcc', 'ddda', 'dhca')
  order by v.field_content ASC
 
-===identify bibs which have holdings records for the same location.=== 
+===bibs which have multiple holdings records for the same location.=== 
 Written using ChatGPT on 2/28/2025
 <pre>
 SELECT 
