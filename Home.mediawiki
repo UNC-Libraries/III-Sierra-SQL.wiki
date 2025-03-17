@@ -1702,6 +1702,68 @@ ORDER BY
    ItemNumber ASC
 </pre>
 
+==all purpose inventory==
+<pre>
+--originally written by Kim Allen, but later updated with ChatGPT optimizations on 3/13/2025
+--to update for any library, update the location code line
+
+SELECT
+  'i' || i.record_num || 'a' AS iNum,
+  i.barcode, 
+  i.location_code AS iLoc,
+  i.itype_code_num AS Itype,
+  i.item_status_code,
+  to_char(i.record_creation_date_gmt, 'MM-DD-YYYY') AS ItemCreatedDate,
+  CallNum.CallNumbers,
+  VolNo.VolNumbers,
+  i.copy_num,
+  i.checkout_total,
+  i.renewal_total,
+  to_char(i.last_checkin_gmt, 'MM-DD-YYYY') AS LastCheckoutDate,
+  to_char(b.cataloging_date_gmt, 'MM-DD-YYYY') AS "cat_date",
+  BibLoc.BibLocations,
+  b.title,
+  'b' || b.record_num || 'a' AS bNum  
+
+FROM sierra_view.item_view i
+INNER JOIN sierra_view.bib_record_item_record_link bil 
+    ON bil.item_record_id = i.id
+INNER JOIN sierra_view.bib_view b 
+    ON b.id = bil.bib_record_id
+
+-- Get call numbers 
+LEFT JOIN LATERAL (
+    SELECT STRING_AGG(v.field_content, ' ; ') AS CallNumbers
+    FROM sierra_view.varfield v
+    WHERE v.record_id = i.id
+    AND v.varfield_type_code = 'c'
+) CallNum ON true
+
+-- Get volume numbers 
+LEFT JOIN LATERAL (
+    SELECT STRING_AGG(v2.field_content, ' ; ') AS VolNumbers
+    FROM sierra_view.varfield v2
+    WHERE v2.record_id = i.id
+    AND v2.varfield_type_code = 'v'
+) VolNo ON true
+
+-- Get bib locations
+LEFT JOIN LATERAL (
+    SELECT STRING_AGG(TRIM(trailing FROM brl.location_code), ', ') AS BibLocations
+    FROM sierra_view.bib_record_location brl
+    INNER JOIN sierra_view.bib_record_item_record_link br 
+        ON brl.bib_record_id = br.bib_record_id
+    WHERE br.item_record_id = i.id
+    AND brl.location_code != 'multi'
+) BibLoc ON true
+
+WHERE --update to reflect the id base's you want
+    i.location_code ~ '^(ua|ub|uc)'  --note: this does not eliminate anything in a non-scoped area. That will show up in the excel workbook
+    AND i.item_status_code !~ '^[epdw$]$' --status no in transit to the lsc, not in process, not declared lost, not withdrawn, not paid for
+ 
+ORDER BY i.location_code ASC;
+</pre>
+
 ==identify possible nuisance urls==
 
 <pre>
