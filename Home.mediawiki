@@ -197,6 +197,25 @@ ORDER BY
    v.record_num
 
 </pre>
+==bibs lacking 001s==
+This script looks for bibs which lack an 001 field and do not have a 964 field which denotes an "authorized" lack of that field. The Exists logic wrangled with the help of ChatGPT.
+
+<pre>
+SELECT 'b' || b.record_num || 'a' AS bNum
+FROM sierra_view.bib_view b
+WHERE b.bcode3 NOT IN ('n', 'd')
+  AND NOT EXISTS (
+    SELECT 1 FROM sierra_view.varfield v
+    WHERE v.record_id = b.id
+      AND v.marc_tag = '001'
+  )
+  AND EXISTS (
+    SELECT 1 FROM sierra_view.varfield v2
+    WHERE v2.record_id = b.id
+      AND v2.marc_tag = '964'
+      AND v2.field_content NOT ILIKE '%touched%'
+  );
+</pre>
 
 ==bib 856 40s not on e-records==
  select 'b' || b.record_num || 'a' as bnum,
