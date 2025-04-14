@@ -203,7 +203,8 @@ This script looks for bibs which lack an 001 field and do not have a 964 field w
 <pre>
 SELECT 'b' || b.record_num || 'a' AS bNum
 FROM sierra_view.bib_view b
-WHERE b.bcode3 NOT IN ('n', 'd')
+WHERE b.bcode3 NOT IN ('d', 'n', 'x')
+AND b.cataloging_date_gmt IS NOT NULL
   AND NOT EXISTS (
     SELECT 1 FROM sierra_view.varfield v
     WHERE v.record_id = b.id
