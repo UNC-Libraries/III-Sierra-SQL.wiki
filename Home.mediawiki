@@ -218,6 +218,22 @@ AND b.cataloging_date_gmt IS NOT NULL
   );
 </pre>
 
+
+==bib 853 with non NcU retention note==
+We don't need retention notes that do not apply to our collection. 
+
+SELECT
+    'b'||b.record_num ||'a' as bnum,
+     b.bcode3,-- for bib status
+     STRING_AGG(v.field_content, ' ; ')
+ FROM sierra_view.varfield v
+    INNER JOIN sierra_view.bib_view b ON b.id = v.record_id
+    INNER JOIN sierra_view.bib_record_property brp ON brp.bib_record_id = b.id
+ WHERE v.marc_tag = '583' AND (v.field_content ILIKE '%retain%' and v.field_content NOT ILIKE '%NcU%')
+    AND brp.material_code NOT IN ('s','w', 'z','9') -- to weed out some e-materials that sometimes come in.
+ GROUP BY b.record_num, b.bcode3
+
+
 ==bib 856 40s not on e-records==
  select 'b' || b.record_num || 'a' as bnum,
       bp.bib_level_code,
