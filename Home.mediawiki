@@ -1885,7 +1885,7 @@ INNER JOIN sierra_view.varfield v on v.record_id = i.id
 inner join sierra_view.bib_record_item_record_link bil on bil.item_record_id = i.id
 inner join sierra_view.bib_view b on b.id = bil.bib_record_id
 WHERE
-		(varfield_type_code='j' and v.field_content LIKE '%Cataloged FY 2020-21%')
+		(varfield_type_code='j' and v.field_content ILIKE '%Cataloged FY 2020-21%')
 		 AND i.item_status_code NOT IN ('b','w', 'd', 'p')
 </pre>
 
@@ -1949,7 +1949,7 @@ inner join sierra_view.bib_record_item_record_link bil on bil.item_record_id = i
 inner join sierra_view.bib_view b on b.id = bil.bib_record_id
 WHERE
 		b.cataloging_date_gmt is not null 
-		AND (varfield_type_code='j' and v.field_content LIKE '%Cataloged FY 2020-21%')
+		AND (varfield_type_code='j' and v.field_content ILIKE '%Cataloged FY 2020-21%')
 		AND ((b.language_code IN ('ara', 'arm', 'ber', 'heb','kur','per', 'tur') OR 
 (b.country_code IN ('aa','ae', 'ai', 'ba', 'cq', 'ft', 'gz', 'iq', 'ir', 'is', 'jo', 'ku', 'le', 'ly', 'mk', 'mr', 'mu', 'qa', 'sj', 'so', 'su', 'sy', 'ti', 'ts', 'tu', 'ua', 'wj', 'ye'))))
 
