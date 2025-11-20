@@ -916,7 +916,7 @@ Used to determine whether such 690s tend to be genre or subject headings.
  INNER JOIN sierra_view.record_metadata rm ON rm. ID = v.record_id
  WHERE
    v.marc_tag = '690'
- AND v.field_content LIKE '%|2local%'
+ AND v.field_content ILIKE '%|2local%'
  AND NOT EXISTS(
    SELECT
      1
@@ -944,7 +944,7 @@ Used to determine whether such 690s tend to be genre or subject headings.
  inner join sierra_view.record_metadata rm on rm.id = v.record_id
  inner join sierra_view.varfield v001 on v001.record_id = rm.id and v001.marc_tag = '001'
  where v.marc_tag = '773'
-   and v.field_content like '%|tEbscohost ebooks (online collection). Via NCLive%'
+   and v.field_content ilike '%|tEbscohost ebooks (online collection). Via NCLive%'
 
 ==get all isbns from selected collections (e.g. for jstor dda)==
  SELECT 'b' || rm.record_num || 'a' as bnum, v.field_content as collection,
