@@ -895,7 +895,7 @@ Use as pattern for any time you need to get all occurrences of a field from only
      AND br.is_suppressed = 'f'
      WHERE
        v.marc_tag IN('655', '690')
-     AND v.field_content LIKE '%|2local%'
+     AND v.field_content ILIKE '%|2local%'
    )tmp
  GROUP BY
    1,
