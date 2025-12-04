@@ -2009,7 +2009,7 @@ SELECT
  INNER JOIN sierra_view.control_field cf ON bv. ID = cf.record_id
  INNER JOIN sierra_view.bib_record_property brp on brp.bib_record_id = bv.id
  INNER JOIN sierra_view.bib_record_call_number_prefix brc on brc.bib_record_id = bv.id
- INNER JOIN sierra_view. bib_record_location brl on brl.bib_record_id = bv.id
+ INNER JOIN sierra_view.bib_record_location brl on brl.bib_record_id = bv.id
  
  WHERE
   --bv.language_code != 'eng'
