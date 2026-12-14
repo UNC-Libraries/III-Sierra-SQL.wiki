@@ -2020,8 +2020,8 @@ SELECT
 
 </pre>
 
-==Find Y4 Federal Docs that need a retention note== 
-This searches for items with a Y4 SuDoc # (Congressional hearings) that have a real barcode and need the 593 note. The real barcode indicates that a human has touched them versus the placeholder barcodes which may or may not be on our shelves.
+==Y4 Federal Docs that need a retention note== 
+This searches for items with a Y4 SuDoc # (Congressional hearings) that have a real barcode and need the 593 note. The real barcode indicates that a human has touched them versus the placeholder barcodes which may or may not be on our shelves. This uses a limit to break up large lists.
 
 <pre>
 SELECT DISTINCT
