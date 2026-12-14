@@ -2019,6 +2019,46 @@ SELECT
   AND (cf.p25= '6' OR cf.p23='6' OR cf.p24='6')
 
 </pre>
+
+==Find Y4 Federal Docs that need a retention note. 
+This searches for items with a Y4 SuDoc # (Congressional hearings) that have a real barcode and need the 593 note. The real barcode indicates that a human has touched them versus the placeholder barcodes which may or may not be on our shelves.
+
+<pre>
+SELECT DISTINCT
+    'b' || bv.record_num || 'a' AS bnum
+FROM
+    sierra_view.item_record AS ir
+JOIN
+    sierra_view.item_record_property AS irp ON ir.id = irp.item_record_id
+JOIN
+    sierra_view.bib_record_item_record_link AS l ON ir.id = l.item_record_id
+JOIN
+    sierra_view.bib_record AS br ON l.bib_record_id = br.id
+JOIN
+    sierra_view.bib_view AS bv ON br.id = bv.id
+WHERE
+    TRIM(ir.location_code) = 'dcpf'
+    AND ir.item_status_code = '-'
+    AND (irp.call_number ILIKE '%y 4%' OR irp.call_number ILIKE '%y4%')
+    AND irp.barcode IS NOT NULL AND irp.barcode != ''
+    
+    -- This is the corrected line for the barcode logic
+    AND irp.barcode NOT ILIKE 'h%'
+    
+    AND bv.cataloging_date_gmt IS NOT NULL
+    AND bv.bcode3 NOT IN ('n', 'x', 'd')
+    AND NOT EXISTS (
+        SELECT 1
+        FROM sierra_view.varfield AS vf
+        WHERE
+            vf.record_id = br.id
+            AND vf.marc_tag = '583'
+            AND vf.field_content ~* 'committed to retain permanently|ffdlp'
+    )
+LIMIT 500
+</pre>
+
+
 ==Check for UnL v HSL dupes==
 Using phe-index_tag = "o" checks against ocn, "i" against isxns
 
